@@ -1,0 +1,1 @@
+export {legacy as GET} from '@/services/legacy'

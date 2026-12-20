@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: hayra
+      POSTGRES_USER: hayra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - hayra_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U hayra -d hayra"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    image: mcr.microsoft.com/playwright:v1.56.1-noble
+    user: "${LOCAL_UID}:${LOCAL_GID}"
+    working_dir: /app
+    init: true
+    environment:
+      HOME: /tmp
+      LIVE_TESTNET: ${LIVE_TESTNET:-0}
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: postgres://hayra:${POSTGRES_PASSWORD}@postgres:5432/hayra
+      PORT: ${HAYRA_PORT:-3000}
+      APP_ORIGIN: http://localhost:${HAYRA_PORT:-3000}
+      LOCAL_MAIL: ${LOCAL_MAIL:-1}
+      MAIL_KEY: ${MAIL_KEY:?}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      HAYRA_ESCROW_ID: ${HAYRA_ESCROW_ID:-}
+      HAYRA_REVIEWER: ${HAYRA_REVIEWER:-}
+      HAYRA_CRON_TOKEN: ${HAYRA_CRON_TOKEN:-}
+      HAYRA_RELAYER_SECRET: ${HAYRA_RELAYER_SECRET:-}
+      ADMIN_WALLET: ${ADMIN_WALLET:-}
+      STELLAR_RECIPIENT: ${STELLAR_RECIPIENT:-}
+      NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID:-}
+    volumes:
+      - .:/app
+    ports:
+      - "127.0.0.1:${HAYRA_PORT:-3000}:${HAYRA_PORT:-3000}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: npm start
+volumes:
+  hayra_data: {}

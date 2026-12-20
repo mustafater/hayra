@@ -1,0 +1,24 @@
+.tools .language{background:transparent;border:1px solid currentColor;border-radius:12px;color:inherit;font:inherit;font-size:13px;padding:7px 4px;cursor:pointer}
+.language option{color:#12372c;background:white}
+[dir=rtl] :is(body,button,input,select){font-family:Tahoma,Arial,sans-serif;letter-spacing:normal}
+[dir=rtl] :is(h1,h2,h3,small){letter-spacing:normal;line-height:1.4}
+[dir=rtl] :is(.card,.line,summary,label){text-align:start}
+[dir=rtl] .passwordField button{left:8px;right:auto}
+[dir=rtl] .passwordField input{padding-inline-end:48px}
+code,.walletAddress,.hash[href^="https"],input[type=email],input[inputmode=decimal],bdi{direction:ltr;unicode-bidi:isolate}
+.portal p,.portal summary{overflow-wrap:anywhere}
+.bar nav{flex-wrap:wrap}
+.memberBar :is(a,button){white-space:nowrap}
+.memberBar .tools .primary{margin-inline:0}
+@media(min-width:951px){
+ .bar.memberBar{height:auto;flex-wrap:wrap;row-gap:12px;padding-block:16px 12px}
+ .bar.memberBar nav{flex-basis:100%;justify-content:space-between;gap:8px 12px;border-top:1px solid var(--line);padding-top:12px}
+}
+@media(min-width:951px) and (max-width:1100px){
+ .bar.memberBar{width:96%}
+ .bar.memberBar nav{font-size:13px;column-gap:8px}
+}
+@media(max-width:540px){
+ .memberBar .tools{flex-basis:100%;justify-content:space-between}
+}
+@media(max-width:760px){header .bar{gap:6px;flex-wrap:wrap;height:auto;min-height:70px;padding-block:8px}.tools{gap:5px;flex-wrap:wrap}.tools .language{padding:5px 1px}.bar .brand{font-size:18px}.bar .brand img{width:29px}.tools a svg{display:none}.tools a{padding:8px;font-size:12px}.heroGrid h1{overflow-wrap:anywhere}}

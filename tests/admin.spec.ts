@@ -1,0 +1,71 @@
+import {test,expect} from '@playwright/test'
+import {Keypair,Networks,Transaction} from '@stellar/stellar-sdk'
+
+test('Yönetici Freighter imzasıyla üyelik olmadan tüm panele erişir ve çıkış yapar',async({page})=>{
+ test.skip(!process.env.HAYRA_TEST_ADMIN_SECRET,'Yalnızca izole test cüzdanı')
+ const key=Keypair.fromSecret(process.env.HAYRA_TEST_ADMIN_SECRET!)
+ const address=key.publicKey()
+ await page.exposeFunction('signTestAdmin',(xdr:string,network:string)=>{
+  expect(network).toBe(Networks.TESTNET)
+  const tx=new Transaction(xdr,network)
+  tx.sign(key)
+  return tx.toXDR()
+ })
+ await page.addInitScript((wallet)=>{
+  window.addEventListener('message',async({data})=>{
+   if(data?.source!=='FREIGHTER_EXTERNAL_MSG_REQUEST')return
+   const response:Record<string,unknown>={source:'FREIGHTER_EXTERNAL_MSG_RESPONSE',messagedId:data.messageId,
+    isConnected:true,isAllowed:true,publicKey:wallet,network:'TESTNET',networkPassphrase:'Test SDF Network ; September 2015'}
+   if(data.type==='SUBMIT_TRANSACTION'){
+    response.signedTransaction=await (window as any).signTestAdmin(data.transactionXdr,data.networkPassphrase)
+    response.signerAddress=wallet
+   }
+   window.postMessage(response,location.origin)
+  })
+ },address)
+
+ await page.goto('/tr/admin/login')
+ await expect(page.getByRole('heading',{name:'Yönetici girişi'})).toBeVisible()
+ await page.getByRole('button',{name:'Yönetici cüzdanıyla doğrula'}).click()
+ await page.getByText('Freighter',{exact:true}).click()
+ await expect(page).toHaveURL(/\/tr\/admin$/)
+ await expect(page.getByRole('heading',{name:'Yönetim paneli'})).toBeVisible()
+ await expect(page.getByText(address,{exact:true})).toBeVisible()
+ const session=await page.context().cookies()
+ expect(session.find(c=>c.name==='hayra-admin')).toMatchObject({httpOnly:true,secure:true,sameSite:'Strict'})
+ expect(session.find(c=>c.name==='hayra')).toBeUndefined()
+
+ for(const route of ['members','donations','requests','campaigns','mail']){
+  await page.goto('/tr/admin/'+route)
+  await expect(page.getByRole('heading',{name:'Yönetim paneli'})).toBeVisible()
+ }
+ await expect(page.getByRole('heading',{name:'Gönderici ayarları'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Doğrula ve kaydet'})).toBeEnabled()
+ await expect(page.getByRole('button',{name:'Test e-postası gönder'})).toBeDisabled()
+ // Invalid dummy fields fail before any real SMTP connection is attempted.
+ await page.getByRole('button',{name:'Doğrula ve kaydet'}).click()
+ const mailAlert=page.locator('.mailPanel').getByRole('alert')
+ await expect(mailAlert).toContainText('Gönderici olarak tam Gmail adresinizi girin.')
+ await page.getByLabel('Gmail adresi').fill('sender@gmail.com')
+ await page.getByLabel('Google uygulama şifresi').fill('short')
+ await page.getByRole('button',{name:'Bağlantıyı kontrol et'}).click()
+ await expect(mailAlert).toContainText('16 karakterli uygulama şifresini girin.')
+ await page.locator('.language').selectOption('en')
+ await page.getByRole('button',{name:'Verify and save'}).click()
+ await expect(mailAlert).toContainText('Enter your 16-character Google app password.')
+ await page.locator('.language').selectOption('tr')
+ expect((await page.request.get('/api/donations/mine')).status()).toBe(401)
+ await page.getByRole('button',{name:'Yönetici çıkışı'}).click()
+ await expect(page).toHaveURL(/\/tr\/admin\/login$/)
+ expect((await page.request.get('/api/admin/overview')).status()).toBe(401)
+ await page.goto('/tr/admin/mail')
+ await expect(page).toHaveURL(/\/tr\/admin\/login\?uyari=yetki$/)
+})
+
+test('Yönetici girişi dört dilde açık, korumalı alt sayfalar kapalıdır',async({page})=>{
+ for(const [lang,title] of [['tr','Yönetici girişi'],['en','Admin sign-in'],['es','Acceso de administrador'],['ar','دخول المسؤول']]){
+  await page.goto('/'+lang+'/admin/mail')
+  await expect(page).toHaveURL(new RegExp('/'+lang+'/admin/login\\?uyari=yetki$'))
+  await expect(page.getByRole('heading',{name:title})).toBeVisible()
+ }
+})

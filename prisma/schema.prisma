@@ -1,0 +1,165 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model Campaign {
+ translations CampaignTranslation[]
+ id String @id
+ title String
+ description String
+ active Boolean @default(true)
+ proxy Boolean @default(false)
+ shares Boolean @default(false)
+ price Int?
+}
+model Donation {
+ consentLocale String?
+ memberId String?
+ requests Disclosure[]
+ id String @id
+ wallet String
+ title String
+ campaign String
+ recipient String
+ amount String
+ count Int
+ name String?
+ consent String?
+ created DateTime @default(now())
+ hash String @unique
+ stage Int @default(-1)
+ expires DateTime
+ history Json @default("[]")
+ @@index([wallet,created])
+}
+model Token {
+ memberId String?
+ member Member? @relation(fields:[memberId],references:[id])
+ attempts Int @default(0)
+ payload Json?
+ id String @id
+ wallet String
+ kind String
+ expires DateTime
+}
+model Member {
+ locale String?
+ id String @id @default(cuid())
+ email String @unique
+ name String
+ password String?
+ google String? @unique
+ theme String?
+ suspended Boolean @default(false)
+ created DateTime @default(now())
+ primary String?
+ wallets LinkedWallet[]
+ requests Disclosure[]
+ sessions Token[]
+}
+model LinkedWallet {
+ address String @id
+ memberId String
+ member Member @relation(fields:[memberId],references:[id])
+ created DateTime @default(now())
+ @@index([memberId])
+}
+model Disclosure {
+ id String @id @default(cuid())
+ donationId String
+ donation Donation @relation(fields:[donationId],references:[id])
+ memberId String
+ member Member @relation(fields:[memberId],references:[id])
+ state String @default("pending")
+ created DateTime @default(now())
+ decided DateTime?
+ actor String?
+ @@unique([memberId,donationId])
+}
+model AdminEvent {
+ id String @id @default(cuid())
+ actor String
+ memberId String
+ action String
+ created DateTime @default(now())
+}
+model MailConfig {
+ id Int @id
+ email String
+ name String
+ host String
+ port Int
+ encrypted String
+ updated DateTime @updatedAt
+}
+model MailEvent {
+ id String @id @default(cuid())
+ purpose String
+ result String @default("unknown")
+ created DateTime @default(now())
+ @@index([created,result])
+}
+model MailLimit {
+ id String @id
+ times Json @default("[]")
+ updated DateTime @updatedAt
+}
+
+model CampaignTranslation {
+ campaignId String
+ locale String
+ title String
+ description String
+ campaign Campaign @relation(fields:[campaignId],references:[id],onDelete:Cascade)
+ @@id([campaignId,locale])
+}
+
+model Escrow {
+ id String @id
+ owner String
+ donor String
+ campaign String
+ amount String
+ contract String
+ encrypted String
+ consent String
+ state String @default("pending")
+ due DateTime?
+ expires DateTime?
+ appeal DateTime?
+ proof String?
+ report String?
+ ledger Int @default(0)
+ created DateTime @default(now())
+ operations EscrowOp[]
+ notices EscrowNotice[]
+ @@index([owner,created])
+}
+
+model EscrowOp {
+ hash String @id
+ escrowId String
+ escrow Escrow @relation(fields:[escrowId],references:[id])
+ action String
+ actor String
+ encrypted String?
+ commitment String?
+ expires DateTime
+ status String @default("prepared")
+ created DateTime @default(now())
+ @@index([escrowId,created])
+}
+
+model EscrowNotice {
+ id String @id
+ escrowId String
+ escrow Escrow @relation(fields:[escrowId],references:[id])
+ message String
+ created DateTime @default(now())
+ sent DateTime?
+ retry DateTime @default(now())
+ @@index([sent,retry])
+}

@@ -1,0 +1,3 @@
+ALTER TABLE "Member" ADD COLUMN IF NOT EXISTS locale TEXT;
+ALTER TABLE "Donation" ADD COLUMN IF NOT EXISTS "consentLocale" TEXT;
+CREATE TABLE IF NOT EXISTS "CampaignTranslation" ("campaignId" TEXT NOT NULL REFERENCES "Campaign"(id) ON DELETE CASCADE ON UPDATE CASCADE, locale TEXT NOT NULL,title TEXT NOT NULL, description TEXT NOT NULL,PRIMARY KEY ("campaignId",locale));
