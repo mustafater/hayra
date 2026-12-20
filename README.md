@@ -1,28 +1,351 @@
+<p align="center"><img src="app/icon.svg" width="78" alt="HAYRA"></p>
+
 # HAYRA
-Bir niyet, bin iyilik.
 
-Yalnızca yerel Stellar Testnet denemesidir. Gerçek para, gerçek kimlik bilgileri veya gerçek vekâlet kullanmayın. Kurum, marka ve dinî uygunluk onayı yoktur. Sunucuyu internete açmayın.
+**Bir niyet, bin iyilik.** · **One intention, a thousand acts of kindness.**
 
-## Başlatma
-Ubuntu'da Docker Engine ve Compose v2 veya WSL entegrasyonu açık Docker Desktop gerekir. `bash baslat.sh` bağımlılıkları yükler, PostgreSQL şemasını kurar, örnek kampanyaları ekler, testleri çalıştırır ve sunucuyu açar. İlk kurulumda indirmeler birkaç GB olabilir. Varsayılan adres http://localhost:3000. Port doluysa .env içinde HAYRA_PORT=3100 kullanın ve http://localhost:3100 adresini açın. Sonraki açılışlarda `docker compose up -d`, durdurmak için `docker compose down` kullanılır. Veriler hayra_data biriminde kalır.
+[🇹🇷 Türkçe](#tr) · [🇬🇧 English](#en) · [Teknik rehber / Technical guide](#technical)
 
-## Yapılandırma
-.env dosyasını yerel tutun. Değişikliklerden sonra `bash baslat.sh` çalıştırın.
+![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-103e35)
+![Soroban](https://img.shields.io/badge/Soroban-WASM-ab782d)
+![Rust](https://img.shields.io/badge/Rust-2021-333333)
+![Next.js](https://img.shields.io/badge/Next.js-16-111111)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169e1)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ed)
 
-VS Code terminalinden geliştirme için `docker compose up -d postgres` ardından `npm run dev` çalıştırın. PostgreSQL yerel olarak 127.0.0.1:55432 adresinden erişilebilir. .env içindeki DATABASE_URL, mevcut POSTGRES_PASSWORD değerini kullanmalıdır. Yerel geliştirmede Next.js farklı bir port seçerse yönetici ve üye istekleri seçilen portu kullanır.
+<a id="tr"></a>
 
-- ADMIN_WALLET tek yöneticinin G ile başlayan açık Stellar adresidir. Boşsa yönetim kapalıdır. Yönetici, /tr/admin/login adresinden kendi Stellar cüzdanıyla imza vererek ayrı bir yönetici oturumu açar. Yönetici panelindeki E-posta sekmesinden Gmail uygulama şifresi doğrulanıp kaydedilebilir. Normal üyelik ve bağışlar için üye oturumu gerekir.
-- STELLAR_RECIPIENT farklı bir Testnet kurum adresidir. Boşsa ödeme hazırlama kapalıdır. LIVE_TESTNET=1 ile başlatma betiği yeni hesap üretip Friendbot üzerinden fonlama deneyebilir ve özel anahtarı atar. Bakiyeye sonradan erişilemez. Friendbot erişilemiyorsa kurulumdan sonra tekrar deneyin.
-- NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID isteğe bağlı Reown proje kimliğidir. Tanımlanmadan yalnızca Freighter etkindir. Mobil imza için cüzdanın Stellar Testnet ve işlem imzasını desteklemesi gerekir.
-- Freighter'da Testnet seçin, test hesabını Friendbot ile fonlayın. İlk imza oturum açar. İkinci imza XLM transferidir. Sayfa yenilendiğinde gerekirse Cüzdan menüsünden tekrar bağlanın. Yalnızca standart tek imzalı G hesapları desteklenir.
-- Ödeme sorgusu başarısızsa Bağışlarım üzerinden tekrar sorgulayın. Kesim ve dağıtım durumları yönetici beyanıdır. Ağ yalnızca ödemeyi doğrular.
+## Türkçe
 
-## Diller ve yerel posta
-/tr, /en, /es ve /ar adresleri desteklenir. Menüden seçilen dil cihazda ve giriş yapılmışsa hesapta saklanır. Dil içeren bağlantılar kayıtlı tercihi değiştirmez. Arayüz sözlükleri locales dizinindedir. Yönetimde her kampanyanın Türkçe içeriği zorunludur. Eksik çeviri alanlarında Türkçe gösterilir.
+HAYRA, bir bağışın kampanya seçiminden ödeme doğrulamasına ve dağıtım takibine kadar nasıl ilerlediğini Stellar Testnet üzerinde gösterir. Bağışçı test XLM’yi doğrudan kuruma gönderebilir veya belirli koşullarla bir Soroban sözleşmesinde tutabilir.
 
-Yerel posta modunda doğrulama kodları .local-mail dizinine yazılır. Kayıtlı SMTP ayarı varsa gönderimde o kullanılır. MAIL_KEY değerini veritabanıyla birlikte güvenli biçimde yedekleyin. Bu anahtar değişirse kayıtlı SMTP parolası çözülemez.
+**Yerel deneme ortamı.** Yalnızca test bakiyesi, örnek kimlikler ve temsili belgeler kullanın. Sunucuyu internete açmayın. Proje gerçek bağış veya vekâlet kabul etmez. Kurumsal, hukuki veya dinî uygunluk onayı yoktur.
 
-## Kontrol
-Derlemeden sonra `bash test-local.sh` geçici bir veritabanında Vitest ve Playwright çalıştırır. Testler yerel posta kullanır ve gerçek transfer kapalıdır. Betik çıkışta kendi oluşturduğu veritabanını kaldırır.
+[Özellikler](#tr-features) · [Helal Bağış](#tr-escrow) · [Kurulum](#tr-install) · [Mimari ve akışlar](#technical) · [Testler](#tests)
 
-`docker compose exec web npm test` iş kurallarını, `docker compose exec web npm run e2e` görünüm ve yetkilendirmeyi sınar. `docker compose exec -e LIVE_TESTNET=1 web npm run e2e` ayrıca geçici bir Testnet hesabından 1 test XLM gönderir, geçmiş ve tekrar sorgusunu denetler. Genel bağış kampanyası açık olmalıdır. Bu kayıt şeffaflık toplamına dahil edilir. Testnet sıfırlanırsa eski ağ kayıtları kaybolabilir.
+![Türkçe ana sayfada örnek kampanyalar ve bağış seçenekleri](docs/images/hayra-tr.jpg)
+
+<a id="tr-features"></a>
+
+### Bağışçının yolculuğu
+
+1. **Kampanya seçin.** Ana sayfada Tümü, Yardım ve Kurban filtreleriyle seçenekleri inceleyin. Giriş yapmanız gerekiyorsa seçtiğiniz kampanya oturum açıldıktan sonra yeniden açılır.
+2. **Üyeliğinizi doğrulayın.** E-posta ve parolayla kaydolun, gelen kodu girin. Parola sıfırlamak için de e-posta kodu kullanılır. Google ile giriş yapılandırılabilir. İlk cüzdan girişinde hesap bilgilerini tamamlamanız istenebilir.
+3. **Cüzdan bağlayın.** Freighter’da Testnet’i seçin. Hesabım ekranında bağlı cüzdanları görebilir ve ödemelerde kullanılacak varsayılan adresi seçebilirsiniz. Oturum imzası ile ödeme imzası ayrı adımlardır.
+4. **Ödemeyi inceleyin.** Alıcıyı, tutarı ve ağ ücretini kontrol edin. Vekâletli kampanyalarda adına işlem yapılacak kişiyi belirtin ve vekâlet metnini onaylayın. İmzalı doğrudan ödemeyi sunucu Horizon üzerinden doğrular.
+5. **Sonucu izleyin.** Bağışlarım ekranında işlem bağlantısını ve durum geçmişini açın. Yanıt gecikirse tekrar ödeme yapmadan önce mevcut işlemi sorgulayın. Eski vekâlet kayıtlarına erişmek için yönetici incelemesi istenebilir.
+
+| Başlangıç kampanyaları | Test tutarı | Bağışçının seçimi |
+| --- | --- | --- |
+| Genel bağış, gıda yardımı, sadaka | Serbest | XLM tutarı |
+| Adak, akika, şükür kurbanı | Her biri 100 XLM | İsim ve vekâlet onayı |
+| Bayram kurbanı | Hisse başına 75 XLM | 1–7 hisse, isim ve vekâlet onayı |
+
+**Şeffaflık.** Ana sayfa doğrulanan doğrudan ödemelerin sayısını, toplamını ve son işlemlerin bağlantılarını gösterir. Ödeme Stellar üzerinde doğrulanır. Vekâlet kabulü, kesim planı, kesim ve dağıtım aşamalarını yönetici bildirir. Emanet hareketleri kendi ekranında takip edilir.
+
+**Yönetim.** Yönetici `/tr/admin/login` adresinde yetkili cüzdanıyla imza verir. Bu ayrı oturum üyelik veya e-posta kodu gerektirmez. Panelde kampanya oluşturma, fiyat ve çeviri düzenleme, yayını açma veya kapatma, üye arama, hesap askıya alma, bağış takibi, erişim taleplerini inceleme ve posta ayarları bulunur.
+
+**Diller ve görünüm.** `/tr`, `/en`, `/es` ve `/ar` desteklenir. Menüdeki dil değişimi sayfayı yenilemeden uygulanır ve tercih cihazda, oturum açıksa hesapta saklanır. Dil içeren bir bağlantıyı açmak kayıtlı tercihi değiştirmez. Eksik kampanya çevirilerinde Türkçe kullanılır. Arapça sağdan sola gösterilir. Mobil menü ve açık, koyu veya sistem teması seçilebilir.
+
+<a id="tr-escrow"></a>
+
+### Helal Bağış ve aileye dağıtım
+
+`/tr/halal` ekranında kampanyayı seçin. En fazla 12 aile bireyi için ad, yakınlık, Stellar adresi ve isteğe bağlı e-posta girin. Payları ve koşulları kontrol edip onaylayın. **Planı kaydetmek para taşımaz.** Sözleşme yapılandırıldığında önce planı, ardından emanete yatırma işlemini imzalarsınız. Alıcılar ve tutarlar yatırma sonrasında sabitlenir.
+
+| Durum | Sonuç |
+| --- | --- |
+| İlk 30 gün | Yönetici tamamlanma belgesini sunar. Bağışçı belgeyi inceleyip imzalarsa kurum ödeme alır. |
+| Sonraki 30 gün | Kuruma aktarılmamış bakiye için bağışçı imzayla iade alabilir. |
+| İade süresi doldu | Çekilmeyen bakiye önceden onaylanan aile hediyesi olarak dağıtılabilir. |
+| Vefat bildirimi | Yönetici belgeyle bildirim yapınca olağan ödeme akışı durur. Bağımsız doğrulayıcı güncel hak sahiplerini, belgeleri ve payları inceler. |
+| Doğrulama ve itiraz | Doğrulayıcının imzasıyla 14 günlük itiraz süresi başlar. İtiraz dağıtımı dondurur. Bildirim reddedilirse yalnızca bağışçı iade alabilir. |
+
+**Örnek paylaşım.** Yalnızca iki oğul ve bir kızın pay aldığı 1.000 test XLM için ağırlıklar 2, 2 ve 1 olur. Paylar sırasıyla 400, 400 ve 200 XLM’dir. Otomatik hesap en az bir oğul bulunan ve desteklenen eş, anne, baba ve çocuk ilişkileriyle sınırlı örnekleri kapsar. Sabit paylar önce ayrılır. Diğer aile yapıları, borç, vasiyet veya özel durumlarda uzman tarafından hazırlanan ağırlıklar incelemeye gönderilir. Hak sahipleri değişmişse dağıtımı onaylamayın. Sistem yatırılmış bir planı yeni mirasçılara otomatik uyarlamaz.
+
+Bağımsız doğrulayıcı tanımlı cüzdanıyla üye girişi yaparak `/tr/halal` ekranında inceleme yapar. Yönetici `/tr/admin/halal` üzerinden belgeleri ve işlem geçmişini yönetir. Uygulama aile bilgilerini ve belgeleri şifreli saklar. Zincirdeki ödeme adresleri ve tutarlar herkese açıktır. Bildirimler plan geçmişine kaydedilir. E-posta gönderimi ve zamanlanmış dağıtımlar için [arka plan çalışanı](#worker) gerekir.
+
+<a id="tr-install"></a>
+
+### Yerel kurulum
+
+Ubuntu’da Docker Engine ve Compose v2 veya WSL entegrasyonu etkin Docker Desktop kullanın. Git ve OpenSSL gerekir. İlk indirme birkaç GB olabilir.
+
+```bash
+git clone https://github.com/mustafater/hayra.git
+cd hayra
+bash baslat.sh
+```
+
+Betik ilk çalıştırmada yerel ayarları oluşturur, PostgreSQL’i başlatır, bağımlılıkları kurar, şemayı ve yedi örnek kampanyayı hazırlar, derler ve testleri çalıştırır. [Türkçe ana sayfayı açın](http://localhost:3000/tr). 3000 doluysa `.env` içinde `HAYRA_PORT=3100` belirleyin, betiği yeniden çalıştırın ve [3100 portunu kullanın](http://localhost:3100/tr).
+
+Sonraki açılışlar için `docker compose up -d`, durum için `docker compose ps -a`, durdurmak için `docker compose down` kullanın. PostgreSQL verileri `hayra_data` biriminde kalır. Aşağıdaki [geliştirici rehberi](#technical) yapılandırmayı, testleri ve sorun gidermeyi iki dilde açıklar.
+
+---
+
+<a id="en"></a>
+
+## English
+
+HAYRA demonstrates a donation journey on Stellar Testnet, from choosing a campaign to verifying payment and tracking distribution. Donors can send test XLM directly to a charity or hold it in a Soroban smart contract until agreed conditions are met.
+
+**Local demonstration only.** Use test balances, fictional identities and sample documents. Keep the server off the public internet. HAYRA does not accept real donations or religious mandates. It carries no institutional, legal or religious endorsement.
+
+[Features](#en-features) · [Halal donation](#en-escrow) · [Installation](#en-install) · [Architecture and flows](#technical) · [Tests](#tests)
+
+![English homepage with sample donation campaigns](docs/images/hayra-en.jpg)
+
+<a id="en-features"></a>
+
+### The donor journey
+
+1. **Choose a campaign.** Browse all campaigns or filter by aid or sacrifice. If you need to sign in, HAYRA reopens the selected campaign after login.
+2. **Verify your account.** Register with an email and password, then enter the emailed code. Password resets also use email codes. Google sign-in is optional. First-time wallet users may need to complete registration.
+3. **Connect a wallet.** Select Testnet in Freighter. In My account, review linked wallets and choose the default payment address. Signing in and authorizing a payment are separate steps.
+4. **Review the payment.** Check the destination, amount and network fee. For a sacrifice campaign, name the person represented and accept the authorization. The server verifies the signed direct payment through Horizon.
+5. **Track the result.** Open My donations for the transaction link and status history. If confirmation is delayed, check the existing transaction before paying again. Access to older authorization records may require an administrator’s review.
+
+| Seed campaigns | Test amount | Donor input |
+| --- | --- | --- |
+| General donation, food aid, voluntary charity | Flexible | XLM amount |
+| Votive, newborn and thanksgiving sacrifices | 100 XLM each | Name and authorization |
+| Eid sacrifice | 75 XLM per share | 1–7 shares, name and authorization |
+
+**Transparency.** The homepage shows the count and total of verified direct payments and links to recent transactions. Stellar confirms payment. The administrator reports acceptance of the mandate, scheduling, sacrifice and distribution. Escrow activity has its own history.
+
+**Administration.** At `/en/admin/login`, the administrator signs with the authorized wallet. This independent session requires no member account or email code. Administrators can create campaigns, edit prices and translations, toggle visibility, search and suspend members, track donations, review access requests and configure email.
+
+**Languages and display.** Routes support `/tr`, `/en`, `/es` and `/ar`. Switching languages updates the page without a reload and saves the choice on the device and in the signed-in account. Opening a localized link leaves the saved preference intact. Missing campaign translations fall back to Turkish. Arabic uses right-to-left layout. A mobile menu and light, dark and system themes are available.
+
+<a id="en-escrow"></a>
+
+### Halal donation and family distribution
+
+At `/en/halal`, choose a campaign. Enter a name, relationship, Stellar address and optional email for up to 12 family members. Review the amounts and consent to the terms. **Saving a plan moves no funds.** Once the contract is configured, sign the plan and then the deposit. Recipients and amounts become fixed at deposit.
+
+| Stage | Outcome |
+| --- | --- |
+| First 30 days | The administrator submits evidence of completion. The donor reviews and signs it to release the funds to the charity. |
+| Following 30 days | The donor can sign a refund for funds still held in escrow. |
+| Refund window closed | Unclaimed funds become eligible for distribution as a previously authorized family gift. |
+| Death reported | An administrator submits evidence and freezes the ordinary payment flow. An independent reviewer checks current beneficiaries, documents and shares. |
+| Verification and objections | The reviewer’s signature opens a 14-day objection period. A dispute freezes distribution. If the report is rejected, only the donor can claim a refund. |
+
+**Example allocation.** When the only beneficiaries are two sons and one daughter, weights of 2, 2 and 1 split 1,000 test XLM into 400, 400 and 200 XLM. Automatic calculation covers supported examples with at least one son and may include daughters, spouses and parents. Fixed shares are allocated first. Submit expert-prepared weights for review if there are other family arrangements, debts, wills or special circumstances. Withhold approval if beneficiaries have changed. Funded plans cannot automatically reassign shares to new heirs.
+
+The independent reviewer signs in as a member with the configured wallet and uses `/en/halal`. Administrators manage documents and activity at `/en/admin/halal`. Family information and documents are encrypted in storage. Payment addresses and amounts are public on the ledger. Notices appear in the plan history. Email delivery and scheduled distributions require the [background worker](#worker).
+
+<a id="en-install"></a>
+
+### Local installation
+
+Use Docker Engine with Compose v2 on Ubuntu, or Docker Desktop with WSL integration enabled. Install Git and OpenSSL. Initial downloads may take several GB.
+
+```bash
+git clone https://github.com/mustafater/hayra.git
+cd hayra
+bash baslat.sh
+```
+
+On the first run, the script creates local settings, starts PostgreSQL, installs dependencies, prepares the schema and seven sample campaigns, builds the app and runs tests. [Open the English homepage](http://localhost:3000/en). If port 3000 is occupied, set `HAYRA_PORT=3100` in `.env`, rerun the script and [open port 3100](http://localhost:3100/en).
+
+Use `docker compose up -d` to restart, `docker compose ps -a` to check status and `docker compose down` to stop. PostgreSQL data persists in the `hayra_data` volume. The [developer guide](#technical) below covers configuration, testing and troubleshooting in both languages.
+
+---
+
+<a id="technical"></a>
+
+## Geliştirici rehberi / Developer guide
+
+[Akışlar / Flows](#flows) · [Ayarlar / Settings](#settings) · [Soroban](#worker) · [API](#api) · [Testler / Tests](#tests) · [Sorun giderme / Troubleshooting](#help)
+
+<a id="flows"></a>
+
+### Sistem mimarisi / Architecture
+
+```mermaid
+flowchart LR
+  UI["Next.js · React"] --> API["Route handlers"]
+  UI <--> W["Freighter / WalletConnect"]
+  API --> S["Servisler / Services"]
+  S --> DB["Prisma · PostgreSQL"]
+  S --> H["Horizon · Testnet"]
+  S --> R["Stellar RPC"]
+  R --> C["Soroban · Rust"]
+  C --> X["XLM Stellar Asset Contract"]
+  Job["Zamanlayıcı / Worker"] --> API
+  S --> Mail["SMTP / Local mail"]
+```
+
+#### Doğrudan bağış / Direct donation
+
+```mermaid
+sequenceDiagram
+  actor D as Bağışçı / Donor
+  participant A as HAYRA
+  participant W as Cüzdan / Wallet
+  participant H as Horizon
+  D->>A: Kampanya ve tutar / Campaign and amount
+  A->>H: Hesapları kontrol et / Check accounts
+  A-->>D: Alıcı, tutar, ücret / Recipient, amount, fee
+  D->>W: İmzala / Sign
+  W-->>A: İmzalı işlem / Signed XDR
+  A->>H: Gönder ve doğrula / Submit and verify
+  alt Onaylandı / Confirmed
+    A-->>D: İşlem bağlantısı / Transaction link
+  else Belirsiz / Unknown
+    D->>A: Aynı işlemi sorgula / Check the same hash
+  end
+```
+
+#### Emanet ve iade / Escrow and refund
+
+```mermaid
+flowchart TD
+  A["Planı kaydet / Save plan"] --> B["Planı imzala / Sign plan"]
+  B --> C["Emanete yatır / Deposit"]
+  C --> D{"İlk 30 gün / First 30 days"}
+  D -->|Belge ve onay / Proof and approval| E["Kuruma ödeme / Charity payment"]
+  D -->|Süre doldu / Deadline| F{"30 günlük iade / 30-day refund window"}
+  F -->|İmzalı talep / Signed claim| G["İade / Refund"]
+  F -->|Süre doldu / Deadline| H["Aile hediyesi / Family gift"]
+  C -.-> I["Vefat incelemesi / Death review"]
+```
+
+#### Vefat incelemesi / Death review
+
+```mermaid
+flowchart TD
+  A["Yönetici bildirimi / Admin report"] --> B["Ödemeleri durdur / Freeze payments"]
+  B --> C["Bağımsız inceleme / Independent review"]
+  C -->|Onay / Approval| D["14 gün / 14 days"]
+  C -->|İtiraz / Dispute| E["Askıda / Frozen"]
+  D -->|İtiraz / Dispute| E
+  D -->|İtiraz yok / No objection| F["Onaylı payları dağıt / Pay approved shares"]
+  E -->|Bildirim reddedildi / Report rejected| G["Bağışçı iadeyi imzalar / Donor signs refund"]
+```
+
+<a id="settings"></a>
+
+### Yapılandırma / Configuration
+
+[.env.example](.env.example) · [Compose](compose.yaml) · [Başlatma betiği / Startup script](baslat.sh)
+
+**TR** — Değerleri yerel `.env` dosyasında tutun. Değişikliklerden sonra `bash baslat.sh` çalıştırın. VS Code üzerinden geliştirme için ilk kurulumdan sonra proje kökünde aşağıdaki komutları kullanın. Terminalin bildirdiği portu açın.
+
+**EN** — Keep values in your local `.env`. Rerun `bash baslat.sh` after changes. For development in VS Code, run the following from the project root after initial setup. Use the port shown in the terminal.
+
+```bash
+docker compose up -d postgres
+npm run dev
+```
+
+| Değişken / Variable | Türkçe | English |
+| --- | --- | --- |
+| `HAYRA_PORT`, `APP_ORIGIN` | Docker portu ve uygulama adresi. Varsayılan port 3000. | Docker port and application origin. Default port 3000. |
+| `POSTGRES_PASSWORD`, `DATABASE_URL` | Yerel Prisma bağlantısı aynı parolayla `127.0.0.1:55432` kullanır. | Host Prisma connects to `127.0.0.1:55432` with the same password. |
+| `ADMIN_WALLET` | Tek yöneticinin açık adresi. Boşsa yönetim kapalıdır. | Sole administrator’s public address. Leave empty to disable admin access. |
+| `STELLAR_RECIPIENT` | Yönetici adresinden farklı, etkin kurum hesabı. Doğrudan ödeme için gereklidir. | Funded charity account distinct from the admin. Required for direct payments. |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | İsteğe bağlı Reown kimliği. Varsayılan cüzdan Freighter. | Optional Reown project ID. Freighter is available by default. |
+| `GOOGLE_CLIENT_ID` | İsteğe bağlı Google girişi. | Optional Google sign-in. |
+| `LOCAL_MAIL` | Yerel modda SMTP yoksa kodlar `.local-mail/` dizinine yazılır. | Local mode writes codes to `.local-mail/` when SMTP is absent. |
+| `SMTP_URL`, `MAIL_FROM` | Panelde kayıtlı ayar yoksa kullanılan SMTP ve gönderen. | SMTP and sender fallback when no saved panel settings exist. |
+| `MAIL_KEY` | Betiğin oluşturduğu şifreleme anahtarı. Veritabanı yedeğinden ayrı koruyun. | Script-generated encryption key. Back it up separately from the database. |
+| `HAYRA_ESCROW_ID` | Testnet sözleşme adresi. | Deployed Testnet contract address. |
+| `HAYRA_REVIEWER` | Bağımsız doğrulayıcının açık adresi. | Independent reviewer’s public address. |
+| `HAYRA_CRON_TOKEN` | Zamanlayıcı için en az 32 karakterlik rastgele değer. | Random worker credential of at least 32 characters. |
+| `HAYRA_RELAYER_SECRET` | Yalnızca ağ ücreti ödeyen ayrı Testnet hesabının gizli anahtarı. | Secret key of a separate Testnet fee-paying account. |
+
+**TR** — Freighter’da standart tek imzalı bir G hesabı seçin ve [Friendbot](https://friendbot.stellar.org/) ile test bakiyesi edinin. Mobil cüzdan Stellar Testnet ve işlem imzasını desteklemeli. Yönetim → E-posta ekranında Gmail adresi ve 16 karakterlik uygulama şifresiyle 465 veya 587 portunu doğrulayın. Başarılı doğrulama sonrası kaydedilen ayarlar önceliklidir. `MAIL_KEY` kaybolursa kayıtlı posta şifresi, aile verileri ve belgeler açılamaz.
+
+**EN** — Select a standard single-signature G account in Freighter and obtain test funds through [Friendbot](https://friendbot.stellar.org/). A mobile wallet must support Stellar Testnet and transaction signing. In Admin → Email, verify port 465 or 587 with a Gmail address and a 16-character app password. Successfully saved settings take priority. Losing `MAIL_KEY` prevents recovery of stored SMTP credentials, family data and documents.
+
+<a id="worker"></a>
+
+### Soroban ve Rust / Soroban and Rust
+
+**TR** — Rust, `wasm32v1-none` hedefi ve Stellar CLI gerekir. Aşağıdaki komutlar yerel test ve derleme içindir. Testnet’e yayımlamak için [kurucu adresleri ve dağıtım komutunu](contracts/halal-donation/README.md) inceleyin. Kurum, yönetici ve doğrulayıcı için farklı hesaplar kullanın.
+
+**EN** — Install Rust, the `wasm32v1-none` target and Stellar CLI. The commands below test and compile locally. For Testnet deployment, supply distinct admin, charity and reviewer accounts in the [constructor and deployment example](contracts/halal-donation/README.md). Set `HAYRA_ESCROW_ID` to the resulting contract ID.
+
+```bash
+rustup target add wasm32v1-none
+cargo test --locked --manifest-path contracts/halal-donation/Cargo.toml
+cargo build --locked --manifest-path contracts/halal-donation/Cargo.toml --release --target wasm32v1-none
+```
+
+| [Rust](contracts/halal-donation/src/lib.rs) | Türkçe | English |
+| --- | --- | --- |
+| `settings`, `get_status` | Rol adreslerini ve kayıt durumunu oku. | Read role addresses and record state. |
+| `create_donation`, `update_beneficiaries` | Plan oluştur veya yatırma öncesinde payları güncelle. | Create a plan or amend shares before funding. |
+| `deposit` | XLM’yi kilitle ve süreleri başlat. | Hold XLM and start the deadlines. |
+| `evidence`, `confirm_completion` | Kurumun kanıtını kaydet ve bağışçı onayıyla öde. | Record proof and pay upon donor approval. |
+| `refund` | Uygun bakiyeyi bağışçıya iade et. | Return eligible funds to the donor. |
+| `report_death`, `verify_death` | Vefat incelemesini ve ardından itiraz süresini başlat. | Open a death review and then the objection period. |
+| `dispute`, `reject_report` | Dağıtımı durdur veya reddedilen bildirimde iadeyi aç. | Freeze distribution or enable a refund after rejection. |
+| `distribute` | Süre ve durum uygunsa onaylı adreslere ödeme yap. | Pay the approved addresses when state and deadlines allow. |
+
+**TR** — Yapılandırma sonrası proje kökünde ayrı bir terminalde `npm run escrow:worker` çalıştırın. Çalışan varsayılan olarak 3100 portuna bağlandığından `HAYRA_PORT` değerini web servisiyle eşleştirin. Dakikada bir durumları ve posta kuyruğunu kontrol eder. 7, 3 ve 1 gün kala hatırlatmalar oluşturabilir. Süre dolması tek başına ödeme göndermez. Çalışan veya yetkili panel işlemi sözleşmeyi çağırır.
+
+**EN** — After configuration, run `npm run escrow:worker` in a separate terminal at the project root. Match `HAYRA_PORT` to the web service because the worker defaults to 3100. It polls status and the mail queue every minute and can schedule reminders 7, 3 and 1 day before deadlines. A deadline alone does not submit a payment. The worker or an authorized panel action invokes the contract.
+
+<a id="api"></a>
+
+### Kaynak kodu ve API / Source and API
+
+[Next.js](app/) · [Arayüz / UI](components/) · [Servisler / Services](services/) · [Ortak kod / Libraries](lib/) · [Prisma](prisma/schema.prisma) · [Diller / Locales](locales/) · [Testler / Tests](tests/)
+
+| HTTP | Yol / Path | İşlev / Purpose |
+| --- | --- | --- |
+| GET | `/api/campaigns` | Kampanyalar ve genel toplamlar / Campaigns and public totals |
+| POST | `/api/auth/register`, `/api/auth/verify`, `/api/auth/login` | Kayıt ve giriş / Registration and login |
+| POST | `/api/wallet/challenge`, `/api/wallet/login` | İmzalı üye girişi / Signed member login |
+| POST | `/api/donations/prepare`, `/api/donations/submit`, `/api/donations/check` | Ödemeyi hazırla, gönder, sorgula / Prepare, submit and check payment |
+| GET | `/api/donations/mine` | Üyenin geçmişi / Member history |
+| POST | `/api/admin/auth/challenge`, `/api/admin/auth/login` | Ayrı yönetici oturumu / Independent admin session |
+| GET | `/api/admin/overview`, `/api/admin/members`, `/api/admin/donations` | Yönetici verileri / Admin data |
+| POST | `/api/escrow` | Plan, belge ve imzalı işlemler / Plans, documents and signed calls |
+| POST | `/api/escrow/tick` | Bearer anahtarlı zamanlayıcı / Bearer-authenticated worker |
+
+[İstek eşlemeleri / Request mappings](lib/endpoints.ts) · [Emanet işlemleri / Escrow operations](services/escrow.ts)
+
+<a id="tests"></a>
+
+### Testler / Tests
+
+**TR** — İlk kurulumun ardından proje kökünde çalıştırın. `test-local.sh` geçici veritabanı ve yerel posta ile Vitest ve Playwright çalıştırır. Çıkışta kendi veritabanını kaldırır. Gerçek Testnet transfer testi varsayılan olarak atlanır.
+
+**EN** — Run from the project root after setup. `test-local.sh` runs Vitest and Playwright using local mail and a temporary database, then drops that database on exit. The live Testnet transfer test is skipped by default.
+
+```bash
+docker compose exec -T web npm run check
+bash test-local.sh
+```
+
+<details>
+<summary>İsteğe bağlı ağ testi / Optional live network test</summary>
+
+**TR** — Aşağıdaki komut etkin Genel bağış kampanyasına 1 test XLM gönderir ve şeffaflık toplamını değiştirir. Testnet sıfırlanabilir. İlk kurulumda `LIVE_TESTNET=1` seçilirse boş kurum adresi için betik yeni bir test hesabı oluşturup Friendbot ile fonlamayı deneyebilir. Üretilen hesabın özel anahtarı saklanmaz.
+
+**EN** — The command below sends 1 test XLM to the active general donation campaign and changes the transparency total. Testnet can reset. Running initial setup with `LIVE_TESTNET=1` and an empty recipient may generate a new test account and attempt Friendbot funding. The generated private key is discarded.
+
+```bash
+docker compose exec -e LIVE_TESTNET=1 web npm run e2e
+```
+
+</details>
+
+<a id="help"></a>
+
+### Sorun giderme / Troubleshooting
+
+| Belirti / Symptom | Türkçe | English |
+| --- | --- | --- |
+| `GET /api/campaigns 503` | `docker compose ps -a` ile PostgreSQL’i kontrol edin. Durmuşsa `docker compose up -d postgres` çalıştırın. | Check PostgreSQL with `docker compose ps -a`. If stopped, run `docker compose up -d postgres`. |
+| `DATABASE_URL` | Proje kökündeki `.env` dosyasında bağlantı adresini kontrol edip geliştirme sunucusunu yeniden başlatın. | Check the connection URL in the root `.env` and restart the dev server. |
+| SMTP | Gmail uygulama şifresini, gönderen adresini ve portu doğrulayın. | Verify the Gmail app password, sender and port. |
+| Soroban | Sözleşme adresini ve üç rolün kurucu adresleriyle eşleştiğini kontrol edin. | Check the deployed contract ID and all three roles against the constructor. |
+| Geciken ödeme / Delayed payment | Bağışlarım veya Helal Bağış ekranından işlemi sorgulayın. | Check the existing transaction under My donations or Halal donation. |
+
+[↑ Türkçe](#tr) · [↑ English](#en)
