@@ -1,0 +1,65 @@
+name: HAYRA
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  soroban:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: contracts/halal-donation
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add wasm32v1-none
+      - run: cargo fmt --check && cargo test --locked
+      - run: cargo build --release --locked --target wasm32v1-none
+      - uses: actions/upload-artifact@v4
+        with:
+          name: escrow-v2
+          path: contracts/halal-donation/target/wasm32v1-none/release/halal_donation.wasm
+  web:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:test@127.0.0.1:5432/postgres
+      APP_ORIGIN: http://localhost:3000
+      PORT: '3000'
+      LOCAL_MAIL: '1'
+      LIVE_TESTNET: '0'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run db
+      - run: |
+          export MAIL_KEY=$(openssl rand -hex 32)
+          export HAYRA_TEST_ADMIN_SECRET=$(node -e "console.log(require('@stellar/stellar-sdk').Keypair.random().secret())")
+          export ADMIN_WALLET=$(node -e "console.log(require('@stellar/stellar-sdk').Keypair.fromSecret(process.env.HAYRA_TEST_ADMIN_SECRET).publicKey())")
+          npm run check
+          npx vitest run tests/*.test.ts
+          npm run build
+          npm run e2e
+  demo:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: [web, soroban]
+    environment: demo
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Request configured demo deployment
+        env:
+          HOOK: ${{ secrets.DEMO_DEPLOY_HOOK }}
+        run: |
+          test -n "$HOOK"
+          curl --proto '=https' --fail --silent --max-time 30 --output /dev/null --request POST "$HOOK"
