@@ -4,6 +4,8 @@
 
 **Bir niyet, bin iyilik.** · **One intention, a thousand acts of kindness.**
 
+**[Canlı demo](https://hayra.onrender.com/tr) · [Live demo](https://hayra.onrender.com/en)** · Stellar Testnet
+
 [🇹🇷 Türkçe](#tr) · [🇬🇧 English](#en) · [Teknik rehber / Technical guide](#technical)
 
 ![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-103e35)
@@ -20,9 +22,9 @@
 
 [![HAYRA CI](https://github.com/mustafater/hayra/actions/workflows/ci.yml/badge.svg)](https://github.com/mustafater/hayra/actions/workflows/ci.yml)
 
-**TR** · Bu sürüm yerel Testnet geliştirmesidir. CI rozeti GitHub'a gönderildikten sonra sonuç gösterir. Görüntüler izole testlerden alınmıştır. İzleme ekranındaki hata oranına kasıtlı erişim reddi testleri dahildir.
+**TR** · Canlı demo Stellar Testnet üzerinde çalışır. Gerçek para kullanılmaz. Panel görüntüleri izole testlerden alınmıştır. İzleme ekranındaki hata oranına kasıtlı erişim reddi testleri dahildir.
 
-**EN** · Local Testnet development build. The badge depends on a published workflow. The dashboard previews show isolated tests including intentional authorization failures and mocked Soroban outcomes. Live evidence is pending.
+**EN** · The live demo runs on Stellar Testnet and uses no real funds. Dashboard previews show isolated tests including intentional authorization failures and mocked Soroban outcomes.
 
 <img src="docs/images/mobile-tr.jpg" alt="Türkçe mobil ana sayfa" width="260"> <img src="docs/images/mobile-en.jpg" alt="English mobile home page" width="260">
 
@@ -30,7 +32,7 @@
 
 | Level | Yerel uygulama / Local implementation | Bekleyen kanıt / Pending evidence |
 |---|---|---|
-| 🟢 4 · 8+ commits | [XLM SAC calls](contracts/halal-donation/src/lib.rs), mobile layout, [CI/CD](.github/workflows/ci.yml) | Live demo, passing Actions run, deployed v2 and XLM SAC addresses with confirmed transaction hash |
+| 🟢 4 · 8+ commits | [XLM SAC calls](contracts/halal-donation/src/lib.rs), mobile layout, [CI/CD](.github/workflows/ci.yml) | Deployed v2 and XLM SAC addresses with confirmed transaction hash |
 | 🔵 5 · 10+ commits | [Google Form template](scripts/onboarding.gs), private XLSX export, [feedback workflow](docs/guide.md), MVP walkthrough | Demo recording, 5+ consenting real Testnet users and Explorer links, restricted workbook, feedback and improvement commit |
 | ⚫ 6 · 30+ commits | [Metrics](docs/images/metrics.png), [monitoring](docs/images/monitoring.png), [event indexing](services/indexer.ts), [two approvals](contracts/halal-donation/src/test.rs) | 30+ verified active participants, live dashboards, security sign-off, community post and deployed feature proof |
 
