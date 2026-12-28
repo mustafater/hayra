@@ -61,11 +61,16 @@ impl Case {
 fn completion() {
     let f = Case::new();
     let x = f.client();
-    assert!(x.try_confirm_completion(&f.id, &f.id).is_err());
-    x.evidence(&f.id, &f.id);
-    x.confirm_completion(&f.id, &f.id);
+    let due = x.get_status(&f.id).unwrap().due;
+    assert!(x
+        .try_confirm_completion(&f.id, &f.id, &f.c.charity, &300, &due)
+        .is_err());
+    x.evidence(&f.id, &f.id, &f.c.charity, &300, &due);
+    x.confirm_completion(&f.id, &f.id, &f.c.charity, &300, &due);
     assert_eq!(f.balance(&f.c.charity), 300);
-    assert!(x.try_confirm_completion(&f.id, &f.id).is_err());
+    assert!(x
+        .try_confirm_completion(&f.id, &f.id, &f.c.charity, &300, &due)
+        .is_err());
 }
 #[test]
 fn refund_window() {
@@ -143,4 +148,52 @@ fn malformed_and_mutable_plans() {
     );
     assert!(x.try_update_beneficiaries(&f.id, &plan, &other).is_err());
     assert!(x.try_deposit(&f.id, &f.id, &300).is_err());
+}
+#[test]
+fn both_wallets_bind_all_fields_and_replacement_revokes_old_proof() {
+    let f = Case::new();
+    let x = f.client();
+    let due = x.get_status(&f.id).unwrap().due;
+    let to = &f.c.charity;
+    x.evidence(&f.id, &f.id, to, &300, &due);
+    assert_eq!(f.env.auths().get(0).unwrap().0, f.c.admin);
+    let next = Id::from_array(&f.env, &[9; 32]);
+    x.evidence(&f.id, &next, to, &300, &due);
+    assert!(x
+        .try_confirm_completion(&f.id, &f.id, to, &300, &due)
+        .is_err());
+    assert!(x
+        .try_confirm_completion(&f.id, &next, &f.son, &300, &due)
+        .is_err());
+    assert!(x
+        .try_confirm_completion(&f.id, &next, to, &301, &due)
+        .is_err());
+    assert!(x
+        .try_confirm_completion(&f.id, &next, to, &300, &(due + 1))
+        .is_err());
+    assert_eq!(f.balance(to), 0);
+    x.confirm_completion(&f.id, &next, to, &300, &due);
+    assert_eq!(f.env.auths().get(0).unwrap().0, f.donor);
+    assert_eq!(f.balance(to), 300);
+}
+#[test]
+fn expired_or_unsigned_payment_cannot_release() {
+    let f = Case::new();
+    let x = f.client();
+    let due = x.get_status(&f.id).unwrap().due;
+    let to = &f.c.charity;
+    f.env.mock_auths(&[]);
+    assert!(x.try_evidence(&f.id, &f.id, to, &300, &due).is_err());
+    f.env.mock_all_auths();
+    x.evidence(&f.id, &f.id, to, &300, &due);
+    f.env.mock_auths(&[]);
+    assert!(x
+        .try_confirm_completion(&f.id, &f.id, to, &300, &due)
+        .is_err());
+    f.env.mock_all_auths();
+    f.env.ledger().set_timestamp(due);
+    assert!(x
+        .try_confirm_completion(&f.id, &f.id, to, &300, &due)
+        .is_err());
+    assert_eq!(f.balance(to), 0);
 }

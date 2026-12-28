@@ -76,6 +76,15 @@ fn validate(e: &Env, r: &Record) {
 fn send(e: &Env, to: &Address, amount: i128) {
     token::Client::new(e, &config(e).asset).transfer(&e.current_contract_address(), to, &amount);
 }
+fn payment(e: &Env, id: &BytesN<32>, recipient: &Address, amount: i128, deadline: u64) -> Record {
+    let r = read(e, id);
+    let c = config(e);
+    assert!(r.donor != c.admin && *recipient == c.charity && amount == r.amount);
+    assert!(
+        r.state == symbol_short!("held") && deadline == r.due && e.ledger().timestamp() < deadline
+    );
+    r
+}
 #[contractimpl]
 impl Escrow {
     pub fn __constructor(e: Env, c: Config) {
@@ -94,6 +103,7 @@ impl Escrow {
         consent: BytesN<32>,
     ) {
         donor.require_auth();
+        assert!(donor != config(&e).admin);
         assert!(!e.storage().persistent().has(&id));
         let r = Record {
             donor,
@@ -138,21 +148,31 @@ impl Escrow {
             &amount,
         );
     }
-    pub fn evidence(e: Env, id: BytesN<32>, proof: BytesN<32>) {
+    // Both wallets authorize the complete, identical payment tuple in separate calls.
+    pub fn evidence(
+        e: Env,
+        id: BytesN<32>,
+        proof: BytesN<32>,
+        recipient: Address,
+        amount: i128,
+        deadline: u64,
+    ) {
         config(&e).admin.require_auth();
-        let mut r = read(&e, &id);
-        assert!(r.state == symbol_short!("held") && e.ledger().timestamp() < r.due);
+        let mut r = payment(&e, &id, &recipient, amount, deadline);
         r.proof = Some(proof);
         save(&e, &id, &r);
     }
-    pub fn confirm_completion(e: Env, id: BytesN<32>, proof: BytesN<32>) {
-        let mut r = read(&e, &id);
+    pub fn confirm_completion(
+        e: Env,
+        id: BytesN<32>,
+        proof: BytesN<32>,
+        recipient: Address,
+        amount: i128,
+        deadline: u64,
+    ) {
+        let mut r = payment(&e, &id, &recipient, amount, deadline);
         r.donor.require_auth();
-        assert!(
-            r.state == symbol_short!("held")
-                && r.proof == Some(proof)
-                && e.ledger().timestamp() < r.due
-        );
+        assert!(r.proof == Some(proof));
         r.state = symbol_short!("completed");
         save(&e, &id, &r);
         send(&e, &config(&e).charity, r.amount);
