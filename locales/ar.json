@@ -479,5 +479,11 @@
   "commits8": "8+ commits",
   "commits10": "10+ commits",
   "commits30": "30+ commits",
-  "ease": "سهولة الاستخدام"
+  "ease": "سهولة الاستخدام",
+  "mailUnavailable": "التحقق بالبريد غير متاح حاليًا. تواصل مع مسؤول الموقع.",
+  "gmailCredentials": "تحقق من معرّف عميل الويب وسر العميل في Google Cloud.",
+  "gmailConnect": "ربط Gmail",
+  "gmailFailed": "تعذرت عملية Gmail. تحقق من واجهة الخدمة وإذن الإرسال وعنوان إعادة التوجيه ثم أعد ربط الحساب.",
+  "gmailRender": "يحظر Render Free إرسال SMTP. اربط حسابًا عبر واجهة Gmail لإرسال الرموز.",
+  "gmailSetup": "فعّل واجهة Gmail وأنشئ عميل OAuth لتطبيق ويب وسجّل عنوان إعادة التوجيه أدناه. لا تدخل كلمة مرور التطبيق."
 }

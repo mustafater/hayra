@@ -72,6 +72,21 @@ test('Yönetici Freighter imzasıyla üyelik olmadan tüm panele erişir ve çı
  }
  await expect(page.getByRole('heading',{name:'Gönderici ayarları'})).toBeVisible()
  await expect(page.getByRole('button',{name:'Doğrula ve kaydet'})).toBeEnabled()
+ await page.locator('.mailPanel summary').click()
+ await expect(page.getByLabel('Redirect URI')).toHaveValue((process.env.APP_ORIGIN||'http://localhost:3000')+'/api/admin/mail/google/callback')
+ await page.getByLabel('Client ID').fill('1234-test.apps.googleusercontent.com')
+ await page.getByLabel('Client Secret').fill('test-credential-only')
+ await page.route('https://accounts.google.com/**',async route=>{
+  const u=new URL(route.request().url())
+  const callback=new URL(u.searchParams.get('redirect_uri')!)
+  callback.searchParams.set('state',u.searchParams.get('state')!)
+  callback.searchParams.set('error','access_denied')
+  await route.fulfill({status:302,headers:{Location:callback.href}})
+ })
+ await page.getByRole('button',{name:'Gmail hesabını bağla'}).click()
+ await expect(page.getByText(/Gmail işlemi tamamlanamadı/)).toBeVisible()
+ await page.reload()
+ await expect(page.getByRole('button',{name:'Doğrula ve kaydet'})).toBeEnabled()
  await expect(page.getByRole('button',{name:'Test e-postası gönder'})).toBeDisabled()
  // Invalid dummy fields fail before any real SMTP connection is attempted.
  await page.getByRole('button',{name:'Doğrula ve kaydet'}).click()

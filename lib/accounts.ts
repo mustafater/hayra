@@ -73,12 +73,15 @@ type Pending={lang?:string,name:string,proof:string,password:string,skip:boolean
 const challengeKind=(purpose:string)=>'otp-'+purpose
 const codeHash=(id:string,code:string)=>createHmac('sha256',mailKey()).update('otp:'+id+':'+code).digest('hex')
 async function issue(email:string,purpose:string,data:Pending,memberId:string|null){
+ const configured=await db.mailConfig.count()
+ const local=devMail&&!configured
+ if(!configured&&!local&&(!process.env.SMTP_URL||!process.env.MAIL_FROM))return fail('mailUnavailable',503)
  const wait=await reserve(db,digest('otp:'+purpose+':'+email))
  if(wait)return fail('Yeni kod için '+wait+' saniye bekleyin.',429)
  const browser=random(),id=digest(browser),kind=challengeKind(purpose)
  const code=randomInt(1000000).toString().padStart(6,'0')
  const payload={...data,hash:codeHash(id,code)}
- const local=devMail&&!await db.mailConfig.count()
+
  if(!data.skip){
   try{await deliver(db,email,purpose,code,data.lang)}
   catch{return fail('Kod gönderimi doğrulanamadı. Bir dakika sonra yeniden deneyin.',503)}

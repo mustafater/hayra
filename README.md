@@ -205,7 +205,7 @@ flowchart LR
   R --> C["Soroban · Rust"]
   C --> X["XLM Stellar Asset Contract"]
   Job["Zamanlayıcı / Worker"] --> API
-  S --> Mail["SMTP / Local mail"]
+  S --> Mail["Gmail API / SMTP / Local mail"]
 ```
 
 #### Doğrudan bağış / Direct donation
@@ -376,6 +376,7 @@ docker compose exec -e LIVE_TESTNET=1 web npm run e2e
 | --- | --- | --- |
 | `GET /api/campaigns 503` | `docker compose ps -a` ile PostgreSQL’i kontrol edin. Durmuşsa `docker compose up -d postgres` çalıştırın. | Check PostgreSQL with `docker compose ps -a`. If stopped, run `docker compose up -d postgres`. |
 | `DATABASE_URL` | Proje kökündeki `.env` dosyasında bağlantı adresini kontrol edip geliştirme sunucusunu yeniden başlatın. | Check the connection URL in the root `.env` and restart the dev server. |
+| Gmail API | [Render üzerinde Gmail bağlantısı](docs/render.md#gmail-api) | [Connect Gmail on Render](docs/render.md#gmail-api) |
 | SMTP | Gmail uygulama şifresini, gönderen adresini ve portu doğrulayın. | Verify the Gmail app password, sender and port. |
 | Soroban | Sözleşme adresini ve üç rolün kurucu adresleriyle eşleştiğini kontrol edin. | Check the deployed contract ID and all three roles against the constructor. |
 | Geciken ödeme / Delayed payment | Bağışlarım veya Helal Bağış ekranından işlemi sorgulayın. | Check the existing transaction under My donations or Halal donation. |

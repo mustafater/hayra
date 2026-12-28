@@ -36,9 +36,6 @@ test('Ayrı yönetici oturumu, süreli imza ve güvenli SMTP kurulumu',async()=>
  const form={name:'HAYRA',host:'smtp.gmail.com',port:465,email:'hayra-'+random()+'@gmail.com',secret:'a'.repeat(16)}
  expect(await db.mailConfig.count()).toBe(0)
  const verify=vi.fn().mockResolvedValue(true)
- const mailEvent={id:random(),purpose:'test',result:'accepted',created:new Date()}
- vi.spyOn(db.mailEvent,'create').mockResolvedValue(mailEvent)
- vi.spyOn(db.mailEvent,'update').mockResolvedValue(mailEvent)
  const sendMail=vi.fn().mockResolvedValue({accepted:['test@example.invalid']})
  vi.spyOn(nodemailer,'createTransport').mockReturnValue({verify,sendMail} as any)
  async function challenge(){
@@ -307,4 +304,57 @@ test('Testnet emanet imzası ve RPC durum eşlemesi',async()=>{
   expect(submit).toHaveBeenCalledTimes(1)
   expect((await db.escrow.findUniqueOrThrow({where:{id}})).state).toBe('draft')
  }finally{vi.restoreAllMocks();vi.unstubAllEnvs()}
+})
+
+test('Gmail API connects once to the signed admin and submits registration mail via HTTPS',async()=>{
+ const {googleMail}=await import('../services/google-mail')
+ const key=Keypair.random(),owner=client()
+ vi.stubEnv('ADMIN_WALLET',key.publicKey())
+ const mock=vi.fn()
+ vi.stubGlobal('fetch',mock)
+ const sender='test-'+random()+'@gmail.com'
+ const email=random()+'@example.invalid'
+ const grant={access_token:random(),refresh_token:random(),scope:'https://www.googleapis.com/auth/gmail.send'}
+ const credentials={clientId:'1234-test.apps.googleusercontent.com',clientSecret:random(),lang:'en'}
+ async function call(start:boolean,data:any,signed=true){
+ const req=new NextRequest(origin+'/api/admin/mail/google/'+(start?'start':'callback'),{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(data)})
+ if(signed)req.cookies.set('hayra-admin',owner.cookies.get('hayra-admin')!)
+ return googleMail(req,start)
+ }
+ try{
+ expect(await db.mailConfig.count()).toBe(0)
+ await owner.signAdmin(key)
+ expect((await call(true,credentials,false)).status).toBe(403)
+ const {url}=await (await call(true,credentials)).json()
+ const u=new URL(url)
+ expect(u.hostname).toBe('accounts.google.com')
+ expect(url).not.toContain(credentials.clientSecret)
+ expect(u.searchParams.get('code_challenge_method')).toBe('S256')
+ const auth={state:u.searchParams.get('state'),code:random()}
+ expect((await call(false,auth,false)).status).toBe(403)
+ expect((await call(false,{...auth,state:random()})).status).toBe(400)
+ mock.mockResolvedValueOnce(Response.json(grant)).mockResolvedValueOnce(Response.json({email:sender,email_verified:true}))
+ expect(await (await call(false,auth)).json()).toEqual({path:'/en/admin/mail?gmail=ok'})
+ expect((await call(false,auth)).status).toBe(400)
+ const saved=await db.mailConfig.findUniqueOrThrow({where:{id:1}})
+ expect(saved.encrypted).not.toContain(grant.refresh_token)
+ expect(JSON.stringify(await owner.post('mailStats'))).not.toContain(saved.encrypted)
+ const retry=new URL((await (await call(true,credentials)).json()).url)
+ mock.mockResolvedValueOnce(Response.json({error:'invalid_grant'},{status:400}))
+ expect((await (await call(false,{...auth,state:retry.searchParams.get('state')})).json()).path).toContain('error')
+ expect(await db.mailConfig.findUnique({where:{id:1}})).toEqual(saved)
+ mock.mockResolvedValueOnce(Response.json(grant)).mockResolvedValueOnce(Response.json({id:random()}))
+ const registration=await client().post('signup',{email,first:'Test',last:'Member',password:random()})
+ expect(registration.sent).toBe(true)
+ expect(registration.local).toBe(false)
+ expect(mock.mock.calls.at(-1)?.[0]).toBe('https://gmail.googleapis.com/gmail/v1/users/me/messages/send')
+ const mime=Buffer.from(JSON.parse(mock.mock.calls.at(-1)?.[1].body).raw,'base64url').toString()
+ expect(mime).toContain(email)
+ expect(mime).toContain(sender)
+ }finally{
+ vi.unstubAllGlobals()
+ vi.unstubAllEnvs()
+ await db.mailConfig.deleteMany({where:{email:sender}})
+ await db.token.deleteMany({where:{wallet:{in:[email,key.publicKey()]}}})
+ }
 })

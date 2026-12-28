@@ -1,4 +1,5 @@
 import {translate} from './i18n'
+import {gmailHost,sendGmail} from './gmail'
 import {origin} from './origin'
 import {createCipheriv,createDecipheriv,createHash,randomBytes} from 'node:crypto'
 import {mkdir,writeFile} from 'node:fs/promises'
@@ -11,14 +12,14 @@ export function mailKey(){
  if(!/^[0-9a-f]{64}$/i.test(key))throw Error('MAIL_KEY')
  return Buffer.from(key,'hex')
 }
-function seal(password:string,email:string){
+export function seal(password:string,email:string){
  const iv=randomBytes(12)
  const cipher=createCipheriv('aes-256-gcm',mailKey(),iv)
  cipher.setAAD(Buffer.from(email))
  const data=Buffer.concat([cipher.update(password,'utf8'),cipher.final()])
  return Buffer.concat([iv,cipher.getAuthTag(),data]).toString('base64')
 }
-function open(config:MailConfig){
+export function open(config:Pick<MailConfig,'email'|'encrypted'>){
  const data=Buffer.from(config.encrypted,'base64')
  const cipher=createDecipheriv('aes-256-gcm',mailKey(),data.subarray(0,12))
  cipher.setAAD(Buffer.from(config.email))
@@ -73,17 +74,23 @@ export async function deliver(db:PrismaClient,email:string,purpose:string,code?:
   return
  }
  if(!config&&(!process.env.SMTP_URL||!process.env.MAIL_FROM))throw Error('SMTP')
- const sender=config?transport(config,open(config)):nodemailer.createTransport(process.env.SMTP_URL!)
+ const gmail=config?.host===gmailHost
  const event=await db.mailEvent.create({data:{purpose}})
  let result='unknown'
  let failure:SmtpDeliveryError|undefined
  try{
+  if(gmail){
+   await sendGmail(JSON.parse(open({...config,email:gmailHost+config.email})),{name:config.name,address:config.email},email,subject,text)
+   result='accepted'
+  }else{
+  const sender=config?transport(config,open(config)):nodemailer.createTransport(process.env.SMTP_URL!)
   const info=await sender.sendMail({from:config?{name:config.name,address:config.email}:process.env.MAIL_FROM,to:email,subject:'HAYRA · '+subject,text})
   result=info.accepted.length?'accepted':'failed'
+  }
  }catch(e){
   const error=e&&typeof e==='object'?e as {responseCode?:number,code?:string}:{}
   if(error.responseCode||['EAUTH','EDNS','EENVELOPE','ETLS'].includes(error.code||''))result='failed'
-  failure=new SmtpDeliveryError(smtpFailure(e,'Test gönderimi doğrulanamadı. Bağlantıyı kontrol edin.'))
+  failure=new SmtpDeliveryError(gmail?'gmailFailed':smtpFailure(e,'Test gönderimi doğrulanamadı. Bağlantıyı kontrol edin.'))
  }
  await db.mailEvent.update({where:{id:event.id},data:{result}})
  if(result!=='accepted')throw failure||Error('SMTP')
@@ -98,7 +105,7 @@ export async function mailStats(db:PrismaClient){
   return Object.fromEntries(counts.map(r=>[r.result,r._count]))
  }))
  const events=await db.mailEvent.findMany({take:30,orderBy:{created:'desc'}})
- return {config:c,periods,events,local:!c&&localMode}
+ return {apiOnly:!!process.env.HAYRA_DEMO_KEY,config:c,periods,events,local:!c&&localMode}
 }
 function testRecipient(value:unknown){
  if(typeof value!=='string'||/[\r\n\0]/.test(value))return null
@@ -123,6 +130,7 @@ export async function manageMail(db:PrismaClient,b:Record<string,string>){
   try{await deliver(db,recipient,'test',undefined,b.lang);return {message:'Gmail, '+recipient+' adresine gönderilen test iletisini kabul etti. Teslimi alıcının gelen kutusundan kontrol edin.'}}
   catch(e){return {error:e instanceof SmtpDeliveryError?e.message:'Test gönderimi doğrulanamadı. Bağlantıyı kontrol edin.'}}
  }
+ if(process.env.HAYRA_DEMO_KEY)return {error:'gmailRender'}
  const name=String(b.name||'').trim(),email=String(b.email||'').toLowerCase().trim()
  const host=String(b.host||'').trim().toLowerCase(),port=Number(b.port)
  if(typeof b.name!=='string'||!name||name.length>70||/[\r\n\0]/.test(name))return {error:'Gönderici adı gerekli ve en fazla 70 karakter olmalı.'}
@@ -130,7 +138,7 @@ export async function manageMail(db:PrismaClient,b:Record<string,string>){
  if(host!=='smtp.gmail.com'||![465,587].includes(port))return {error:'smtp.gmail.com için 465 veya 587 kullanın.'}
  if(b.secret!==undefined&&typeof b.secret!=='string')return {error:'Google tarafından oluşturulan 16 karakterli uygulama şifresini girin.'}
  let pass=(b.secret||'').replace(/[\s\u200b]/gu,'')
- if(!pass&&old?.email===email){
+ if(!pass&&old?.host==='smtp.gmail.com'&&old.email===email){
   try{pass=open(old)}catch{return {error:'Kayıtlı uygulama şifresi okunamadı. Gmail uygulama şifresini yeniden girin.'}}
  }
  if(!/^[a-z0-9]{16}$/i.test(pass))return {error:'Google tarafından oluşturulan 16 karakterli uygulama şifresini girin.'}

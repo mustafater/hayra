@@ -479,5 +479,11 @@
   "commits8": "8+ commits",
   "commits10": "10+ commits",
   "commits30": "30+ commits",
-  "ease": "Kullanım kolaylığı"
+  "ease": "Kullanım kolaylığı",
+  "mailUnavailable": "E-posta doğrulaması şu anda kullanılamıyor. Lütfen site yöneticisine bildirin.",
+  "gmailCredentials": "Google Cloud web istemcisi kimliğini ve istemci sırrını kontrol edin.",
+  "gmailConnect": "Gmail hesabını bağla",
+  "gmailFailed": "Gmail işlemi tamamlanamadı. Gmail API, gönderim izni ve yönlendirme adresini kontrol edip hesabı yeniden bağlayın.",
+  "gmailRender": "Render Free SMTP bağlantılarını engelliyor. Kod göndermek için Gmail API üzerinden bir hesap bağlayın.",
+  "gmailSetup": "Gmail API’yi etkinleştirin. Web uygulaması türünde OAuth istemcisi oluşturun. Aşağıdaki yönlendirme adresini Google’a ekleyin. Google uygulama şifrenizi girmeyin."
 }

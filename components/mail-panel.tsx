@@ -1,11 +1,12 @@
 'use client'
+import {GmailConnect} from './GmailConnect'
 import {useLanguage} from './use-language'
 import {translate} from '../lib/i18n'
 import {useEffect,useState} from 'react'
 import {Button} from './ui/button'
 type Settings={email:string,name:string,host:string,port:number,updated?:string}
 type EventRow={id:string,purpose:string,result:string,created:string}
-type Stats={config:Settings|null,events:EventRow[],local:boolean,periods:Record<string,number>[]}
+type Stats={apiOnly:boolean,config:Settings|null,events:EventRow[],local:boolean,periods:Record<string,number>[]}
 const labels:Record<string,string>={test:'Test',verify:'Üyelik',reset:'Şifre yenileme',accepted:'Gmail kabul etti',failed:'Başarısız',unknown:'Sonuç belirsiz'}
 const defaults={name:'HAYRA',email:'',host:'smtp.gmail.com',port:465}
 
@@ -23,7 +24,7 @@ export function MailPanel({api}:{api:(action:string,data?:object)=>Promise<any>}
   const data:Stats=await api('mailStats')
   setStats(data)
   if(init){
-   setForm(data.config||defaults)
+   setForm(data.config?.host==='smtp.gmail.com'?data.config:defaults)
    setRecipient(data.config?.email||'')
   }
  }
@@ -48,10 +49,11 @@ export function MailPanel({api}:{api:(action:string,data?:object)=>Promise<any>}
  const feedback=<>{busy&&<p role="status">{t("İşlem sürüyor…")}</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}</>
  return <section className="mailPanel">
  <div className="columns">
- <article><small>GMAIL SMTP</small><h3>{t("Gönderici ayarları")}</h3>
+ <article><small>{stats?.apiOnly?'GMAIL API':'GMAIL API · SMTP'}</small><h3>{t("Gönderici ayarları")}</h3>
  <p>{saved?t("Son kayıtlı doğrulama ·")+' '+new Date(saved.updated!).toLocaleString(lang):stats?.local?t("Yerel test modu · İletiler dosyaya yazılıyor."):t("Panelden doğrulanmış hesap yok.")}</p>
  {feedbackAction==='mailStats'&&feedback}
- <form autoComplete="off" noValidate onSubmit={e=>{e.preventDefault();void run('mailSave')}}>
+ {stats&&<GmailConnect connected={saved?.host==='gmail.googleapis.com'?saved.email:undefined} apiOnly={stats.apiOnly}/>}
+ {stats&&!stats.apiOnly&&<form autoComplete="off" noValidate onSubmit={e=>{e.preventDefault();void run('mailSave')}}>
  <fieldset disabled={!stats||busy}>
  <label>{t("Gönderici adı")}<input required maxLength={70} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label>
  <label>{t("Gmail adresi")}<input type="email" placeholder="ornek@gmail.com" required autoCapitalize="none" spellCheck={false} value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label>
@@ -61,7 +63,7 @@ export function MailPanel({api}:{api:(action:string,data?:object)=>Promise<any>}
  <p>{t("İki adımlı doğrulaması açık olan gönderici Google hesabından 16 karakterli uygulama şifresi oluşturun. Kopyalanan boşluklar otomatik temizlenir.")}</p>
  <p>{saved?t("Aynı Gmail adresi için boş bırakırsanız kayıtlı şifre korunur.")+' ':''}<a className="hash" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer">{t("Uygulama şifresi oluştur ↗")}</a></p>
  <div className="actions"><Button type="button" variant="outline" onClick={()=>run('mailVerify')}>{t("Bağlantıyı kontrol et")}</Button><Button>{t("Doğrula ve kaydet")}</Button></div>
- </fieldset></form>
+ </fieldset></form>}
  {['mailVerify','mailSave'].includes(feedbackAction)&&feedback}
  <form className="mailTotals" onSubmit={e=>{e.preventDefault();void run('mailTest')}}>
  <h3>{t("Test e-postası gönder")}</h3>

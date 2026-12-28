@@ -479,5 +479,11 @@
   "commits8": "8+ commits",
   "commits10": "10+ commits",
   "commits30": "30+ commits",
-  "ease": "Ease of use"
+  "ease": "Ease of use",
+  "mailUnavailable": "Email verification is unavailable. Please contact the site administrator.",
+  "gmailCredentials": "Check the Google Cloud web client ID and client secret.",
+  "gmailConnect": "Connect Gmail",
+  "gmailFailed": "Gmail request failed. Check the API, send permission and redirect URI, then reconnect.",
+  "gmailRender": "Render Free blocks SMTP. Connect a Gmail API account to send codes.",
+  "gmailSetup": "Enable Gmail API. Create a Web application OAuth client and register the redirect URI below. Do not enter a Google app password."
 }
