@@ -9,8 +9,8 @@ export async function campaigns(req:NextRequest,b:Record<string,any>,ctx:Context
  const wallet=profile?.primary||''
  if(b.action==='home'){
  const campaigns=await db.campaign.findMany({include:{translations:true},orderBy:{id:'asc'}})
- const rows=await db.donation.findMany({where:{stage:{gte:0}},select:{amount:true,hash:true,created:true},orderBy:{created:'desc'}})
- return json({campaigns:campaigns.filter(c=>admin||c.active),wallet,admin,adminWallet:ctx.adminWallet,profile,googleId,devMail:devMail&&!await db.mailConfig.count(),recipient,total:rows.reduce((a,r)=>a+Number(r.amount),0).toFixed(7),size:rows.length,recent:rows.slice(0,12)})
+ const [rows,[stats]]=await Promise.all([db.donation.findMany({take:12,where:{stage:{gte:0}},select:{amount:true,hash:true,created:true},orderBy:{created:'desc'}}),db.$queryRaw<{total:string,size:number}[]>`SELECT coalesce(sum(amount::numeric),0)::text AS total,count(*)::int AS size FROM "Donation" WHERE stage>=0`])
+ return json({campaigns:campaigns.filter(c=>admin||c.active),wallet,admin,adminWallet:ctx.adminWallet,profile,googleId,devMail:devMail&&!await db.mailConfig.count(),recipient,total:Number(stats.total).toFixed(7),size:stats.size,recent:rows})
  }
  if(!admin)return fail('Yetki gerekli.',403)
  if(b.action==='campaign'){
