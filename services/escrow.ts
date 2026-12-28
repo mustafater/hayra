@@ -5,7 +5,7 @@ import { db, context, digest, fail, json, random } from '../lib/accounts'
 import { mailKey } from '../lib/mail'
 import { allocate, type Relative, type Allocation } from '../lib/shares'
 import { consent, quote } from '../lib/domain.mjs'
-import { contractId, net, prepareCall, server, settings, snapshot } from '../lib/escrow-chain'
+import { contracts, isV2, contractId, net, prepareCall, server, settings, snapshot } from '../lib/escrow-chain'
 import { translate } from '../lib/i18n'
 
 type Session = Awaited<ReturnType<typeof context>>
@@ -124,7 +124,7 @@ async function saveDraft(ctx: Session, b: Input) {
   return json({ id })
 }
 export async function sync(d: Escrow) {
-  if (!d.contract || d.contract !== contractId()) return
+  if (!d.contract || !contracts().includes(d.contract)) return
   const status = await snapshot(d)
   if (!status || status.ledger <= d.ledger) return
   const { plan, ...fields } = status
@@ -209,6 +209,7 @@ async function list(ctx: Session, admin: boolean) {
         due: d.due,
         expires: d.expires,
         appeal: d.appeal,
+        dual: isV2(d.contract),
         proof: d.proof,
         consent: d.consent,
         family: canRead ? info.family : [],
@@ -403,5 +404,7 @@ export async function escrow(ctx: Session, b: Input) {
       expires: new Date(Date.now() + 180000),
     },
   })
-  return json({ actor, xdr: tx.toXDR(), contract: d.contract, fee: tx.fee })
+  const proposal=isV2(d.contract)&&['evidence','confirm_completion'].includes(action)?
+    [d.id, settings()!.charity, d.amount+' XLM', action==='evidence'?hash:d.proof,d.due!.toISOString()]:null
+  return json({ proposal, actor, xdr: tx.toXDR(), contract: d.contract, fee: tx.fee })
 }

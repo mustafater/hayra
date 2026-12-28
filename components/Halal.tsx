@@ -26,6 +26,7 @@ type Row = {
   due: string | null
   expires: string | null
   appeal: string | null
+  dual: boolean
   proof: string | null
   documents: { action: string; hash: string }[]
   notices: { message: string; created: string }[]
@@ -343,6 +344,7 @@ function RecordView({
           t('escrow_' + method),
           d.amount + ' XLM',
           prepared.contract,
+          ...(prepared.proposal || []),
           t('Ağ ücreti') + ' ' + xlm(BigInt(prepared.fee)) + ' XLM',
         ].join('\n'),
       )
@@ -427,6 +429,7 @@ function RecordView({
           {t('reviewTerms')}
         </label>
       )}
+      {d.dual && held && <p>{t('dualPayment')} · {d.proof?'1/2':'0/2'}</p>}
       <div className="actions">
         {owner && d.state === 'pending' && button('create_donation')}
         {owner &&

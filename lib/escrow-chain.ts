@@ -20,7 +20,13 @@ const server = new rpc.Server('https://soroban-testnet.stellar.org')
 export const address = (s: string) => Address.fromString(s).toScVal()
 export const bytes = (s: string) => xdr.ScVal.scvBytes(Buffer.from(s, 'hex'))
 const money = (n: bigint) => nativeToScVal(n, { type: 'i128' })
-export const contractId = () => process.env.HAYRA_ESCROW_ID || ''
+export const contractId = () => process.env.HAYRA_ESCROW_V2_ID || process.env.HAYRA_ESCROW_ID || ''
+export const contracts = () => [
+  ...new Set(
+    [contractId(), process.env.HAYRA_ESCROW_ID || ''].filter((id) => StrKey.isValidContract(id)),
+  ),
+]
+export const isV2 = (id: string) => !!id && id === process.env.HAYRA_ESCROW_V2_ID
 export function settings() {
   const { ADMIN_WALLET: admin, STELLAR_RECIPIENT: charity, HAYRA_REVIEWER: reviewer } = process.env
   if (
@@ -53,7 +59,7 @@ async function view(d: Escrow, fn: string, args: xdr.ScVal[]) {
 }
 export async function checkSettings(d: Escrow) {
   const expected = settings()
-  if (!expected || d.contract !== contractId()) throw Error('CONFIG')
+  if (!expected || !contracts().includes(d.contract)) throw Error('CONFIG')
   const { value } = await view(d, 'settings', [])
   if (Object.entries(expected).some(([key, v]) => value[key] !== v)) throw Error('CONFIG')
 }
@@ -94,12 +100,23 @@ export function parameters(
     case 'deposit':
       return [id, bytes(d.consent), amount]
     case 'report_death':
-    case 'evidence':
       return [id, bytes(commitment)]
+    case 'evidence':
+    case 'confirm_completion': {
+      const args = [id, bytes(action === 'evidence' ? commitment : d.proof!)]
+      if (!isV2(d.contract)) return args
+      const config = settings()
+      if (!config || !d.due || config.admin === d.donor) throw Error('CONFIG')
+      return [
+        ...args,
+        address(config.charity),
+        amount,
+        nativeToScVal(BigInt(Math.floor(d.due.getTime() / 1000)), { type: 'u64' }),
+      ]
+    }
     case 'verify_death':
       return [id, bytes(d.report!), bytes(d.consent)]
-    case 'confirm_completion':
-      return [id, bytes(d.proof!)]
+
     case 'dispute':
       return [id, address(actor)]
     case 'refund':

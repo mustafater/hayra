@@ -2,7 +2,7 @@ import { Keypair } from '@stellar/stellar-sdk'
 import { db } from '../lib/accounts'
 import { deliver } from '../lib/mail'
 import { locale } from '../lib/i18n'
-import { contractId, prepareCall, server, settings } from '../lib/escrow-chain'
+import { contracts, prepareCall, server, settings } from '../lib/escrow-chain'
 import { sync, reconcile } from './escrow'
 import type { Escrow } from '@prisma/client'
 
@@ -58,7 +58,7 @@ export async function tick() {
   if (settings()) {
     const rows = await db.escrow.findMany({
       where: {
-        contract: contractId(),
+        contract: {in:contracts()},
         state: { in: ['pending', 'draft', 'held', 'review', 'appeal', 'disputed', 'return'] },
       },
     })
