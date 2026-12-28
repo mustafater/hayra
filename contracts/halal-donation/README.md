@@ -26,7 +26,7 @@ config=$(node -e 'const {ADMIN_WALLET:admin,STELLAR_RECIPIENT:charity,HAYRA_REVI
 stellar contract deploy --network testnet --source hayra-deploy --wasm target/wasm32v1-none/release/halal_donation.wasm -- --c "$config"
 ```
 
-Çıktıdaki sözleşme adresini projenin yerel .env dosyasında HAYRA_ESCROW_ID olarak ayarlayın. HAYRA_CRON_TOKEN için en az 32 karakterlik rastgele bir değer kullanın. HAYRA_RELAYER_SECRET yalnızca ağ ücretlerini ödeyen ayrı, fonlanmış bir Testnet hesabına ait olmalıdır. MAIL_KEY hem posta hem de ayrı bir türetilmiş anahtarla aile kayıtlarının açılması için gereklidir. Bu anahtarı veritabanı yedeğinden ayrı koruyun.
+Çıktıdaki sözleşme adresini projenin yerel .env dosyasında HAYRA_ESCROW_V2_ID olarak ayarlayın. HAYRA_CRON_TOKEN için en az 32 karakterlik rastgele bir değer kullanın. HAYRA_RELAYER_SECRET yalnızca ağ ücretlerini ödeyen ayrı, fonlanmış bir Testnet hesabına ait olmalıdır. MAIL_KEY hem posta hem de ayrı bir türetilmiş anahtarla aile kayıtlarının açılması için gereklidir. Bu anahtarı veritabanı yedeğinden ayrı koruyun.
 
 Web servisini güncel ortam ayarlarıyla başlattıktan sonra proje kökünde `npm run escrow:worker` bir dakika arayla yerel HAYRA_PORT üzerinde durum kontrolü, e-posta kuyruğu ve süresi dolan ödemeleri çalıştırır. Çalışanı etkinleştirmek e-posta ve Testnet işlemlerini başlatabilir. Çalışan kapalıyken sözleşme kendiliğinden işlem göndermez. Yönetici uygun kayıtları panelden dağıtabilir.
 
