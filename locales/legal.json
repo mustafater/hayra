@@ -1,0 +1,66 @@
+{
+  "tr": {
+    "privacy": [
+      ["Hesap ve cihaz", "HAYRA hesabını yönetmek ve doğrulamak için adını, e-posta adresini, varsa parola özetini ve bağlı cüzdan adreslerini saklar. Oturum ve güvenlik için çerezler, dil ve tema tercihleri için cihaz depolaması kullanır. Google ile giriş etkinse ve bu yöntemi seçersen Google hesap kimliğini ve doğrulanmış e-postanı hesabınla eşleştiririz."],
+      ["Bağış ve emanet", "Kampanya, tutar, işlem kimliği, durum ve varsa vekâlet kaydı işlem takibi için saklanır. Emanet formu verileri sunucuda şifrelenir. Stellar Testnet üzerinde adresler, tutarlar ve sözleşmeye gönderilen veriler herkese açık olabilir. HAYRA ağ kayıtlarını silemez. Denemelerde örnek aile bilgileri kullan."],
+      ["Gmail erişimi", "Yönetici bir Gmail hesabı bağladığında Google’dan doğrulanmış gönderici adresini ve e-posta gönderme iznini alırız. Gönderici adresini kaydeder, OAuth istemci bilgilerini ve yenileme belirtecini şifreli saklarız. Gmail API ile doğrulama, parola sıfırlama, emanet bildirimi ve test iletileri göndermek için alıcı adresini ve ileti içeriğini Google’a aktarırız. Gelen kutusunu okumayız. Üyelerin kod alabilmek için Gmail erişimi vermesi gerekmez."],
+      ["Saklama ve paylaşım", "Uygulama Render’da çalışır ve kayıtları Neon veritabanında tutar. Oturumlar ve kodlar süreli geçerlidir. Hesap, işlem, geri bildirim ve güvenlik kayıtları kalıcı olabilir. Google verilerini satmayız veya reklam için kullanmayız. Google API verilerini Sınırlı Kullanım şartlarına uygun olarak yalnızca açıklanan işlevlerde kullanırız. Bağlı hesap sahibi Google ayarlarından erişimi kaldırabilir."]
+    ],
+    "terms": [
+      ["Deneme ortamı", "HAYRA, Stellar Testnet üzerinde bağış akışlarını denemek içindir. Yalnızca test XLM’i kullan. Kayıtlar gerçek bir yardım teslimini veya bağış makbuzunu temsil etmez. Test ağı sıfırlanabilir."],
+      ["Hesap ve imza", "Yalnızca kullanma yetkin olan hesapları ve test cüzdanlarını bağla. Parolanı, doğrulama kodunu ve gizli anahtarını paylaşma. İmzalamadan önce ağı, alıcıyı, tutarı ve sözleşme koşullarını kontrol et. HAYRA onaylanan bir ağ işlemini geri alamaz."],
+      ["Emanet ve sorumlu kullanım", "Emanet ve pay hesapları örnek senaryolardır. Hukuki veya dini görüş sunmaz, miras hakkı belirlemez ve ödeme garantisi vermez. Gerçek aile bilgileri girme. Başkalarının hesaplarına erişmeye çalışma veya ileti gönderimini kötüye kullanma."]
+    ],
+    "contact": ["İletişim ve veri talepleri", "Soruların ve erişim, düzeltme veya silme taleplerin için Google izin ekranında HAYRA adına gösterilen destek adresine yaz. Mesajına parola, kod veya özel anahtar ekleme."],
+    "revoke": "Google bağlantılarını yönet",
+    "limited": "Google API Hizmetleri Kullanıcı Verileri Politikası"
+  },
+  "en": {
+    "privacy": [
+      ["Account and device", "HAYRA stores your name, email, password hash if applicable and linked wallet addresses to manage and verify your account. We use cookies for sessions and security, and device storage for language and theme preferences. If Google sign-in is available and you choose it, we link your Google account ID and verified email to your account."],
+      ["Donations and escrow", "We store the campaign, amount, transaction ID, status and any authorization record to track transactions. We encrypt escrow form data on the server. Addresses, amounts and data submitted to contracts may be public on Stellar Testnet. HAYRA cannot erase network records. Use fictional family details for testing."],
+      ["Gmail access", "When an administrator connects Gmail, Google provides the verified sender address and permission to send mail. We store the sender address and encrypt the OAuth client credentials and refresh token. We send recipient addresses and message content to Google through the Gmail API for verification, password reset, escrow notifications and test messages. We do not read the inbox. Members can receive codes without granting Gmail access."],
+      ["Storage and sharing", "The app runs on Render and stores records in a Neon database. Sessions and codes expire. Account, transaction, feedback and security records may persist. We do not sell Google data or use it for advertising. We use Google API data only for the features described here, subject to Limited Use requirements. The connected account owner can revoke access in Google settings."]
+    ],
+    "terms": [
+      ["Test environment", "HAYRA lets you try donation workflows on Stellar Testnet. Use test XLM only. Records do not certify delivery of aid or serve as donation receipts. The network may reset."],
+      ["Accounts and signatures", "Connect only accounts and test wallets you are authorized to use. Keep passwords, codes and secret keys private. Check the network, recipient, amount and contract terms before signing. HAYRA cannot reverse a confirmed network transaction."],
+      ["Escrow and responsible use", "Escrow and share calculations illustrate test scenarios. They provide no legal or religious advice, determine no inheritance rights and guarantee no payout. Use fictional family details. Do not access other accounts without permission or abuse messaging."]
+    ],
+    "contact": ["Contact and data requests", "For questions or requests to access, correct or delete data, write to the support address shown for HAYRA on the Google consent screen. Never include passwords, codes or private keys."],
+    "revoke": "Manage Google connections",
+    "limited": "Google API Services User Data Policy"
+  },
+  "es": {
+    "privacy": [
+      ["Cuenta y dispositivo", "HAYRA guarda tu nombre, correo, hash de contraseña si procede y direcciones de las billeteras vinculadas para gestionar y verificar tu cuenta. Usamos cookies de sesión y seguridad y guardamos las preferencias de idioma y tema en tu dispositivo. Si el acceso con Google está disponible y lo eliges, asociamos tu identificador de Google y correo verificado a tu cuenta."],
+      ["Donaciones y depósito en garantía", "Para seguir las operaciones guardamos campaña, importe, identificador, estado y cualquier autorización. Ciframos los datos del formulario de depósito en el servidor. Las direcciones, importes y datos enviados al contrato pueden ser públicos en Stellar Testnet. HAYRA no puede borrar registros de la red. Usa datos familiares ficticios."],
+      ["Acceso a Gmail", "Cuando un administrador conecta Gmail, Google proporciona la dirección verificada del remitente y el permiso de envío. Guardamos la dirección y ciframos las credenciales del cliente OAuth y el token de actualización. Enviamos la dirección de destino y el contenido del mensaje a Google mediante la API de Gmail para verificaciones, recuperación de contraseñas, avisos de depósito y pruebas. No leemos la bandeja de entrada. Los miembros pueden recibir códigos sin autorizar el acceso a Gmail."],
+      ["Almacenamiento y uso compartido", "La aplicación se ejecuta en Render y guarda registros en Neon. Las sesiones y los códigos caducan. Los datos de cuenta, operaciones, comentarios y seguridad pueden conservarse. No vendemos datos de Google ni los usamos para publicidad. Usamos los datos de las API de Google solo para las funciones descritas, conforme a los requisitos de uso limitado. El titular puede revocar el acceso en Google."]
+    ],
+    "terms": [
+      ["Entorno de pruebas", "HAYRA permite probar donaciones en Stellar Testnet. Usa solo XLM de prueba. Los registros no acreditan entregas de ayuda ni sirven como recibos de donación. La red puede reiniciarse."],
+      ["Cuentas y firmas", "Conecta únicamente cuentas y billeteras de prueba que puedas usar con autorización. Protege tus contraseñas, códigos y claves privadas. Revisa la red, el destinatario, el importe y el contrato antes de firmar. HAYRA no puede revertir operaciones confirmadas en la red."],
+      ["Depósito y uso responsable", "Los depósitos y cálculos de reparto son ejemplos. No ofrecen asesoramiento jurídico o religioso, no determinan derechos sucesorios ni garantizan pagos. Usa datos familiares ficticios. No accedas a cuentas ajenas sin permiso ni abuses del envío de mensajes."]
+    ],
+    "contact": ["Contacto y solicitudes de datos", "Para consultas o solicitudes de acceso, rectificación o eliminación de datos, escribe a la dirección de asistencia de HAYRA que aparece en la pantalla de consentimiento de Google. No incluyas contraseñas, códigos ni claves privadas."],
+    "revoke": "Gestionar conexiones de Google",
+    "limited": "Política de datos de usuario de los servicios de API de Google"
+  },
+  "ar": {
+    "privacy": [
+      ["الحساب والجهاز", "يحفظ HAYRA اسمك وبريدك الإلكتروني وبصمة كلمة المرور إن وجدت وعناوين المحافظ المرتبطة لإدارة حسابك والتحقق منه. نستخدم ملفات تعريف الارتباط للجلسات والأمان ونحفظ تفضيلات اللغة والمظهر على جهازك. إذا اخترت تسجيل الدخول عبر Google عند توفره، نربط معرّف حساب Google وبريدك الموثّق بحسابك."],
+      ["التبرعات والأمانات", "نحفظ الحملة والمبلغ ومعرّف المعاملة وحالتها وأي تفويض لمتابعة العمليات. نشفّر بيانات نموذج الأمانة على الخادم. قد تظهر العناوين والمبالغ والبيانات المرسلة إلى العقد علنًا على شبكة Stellar التجريبية. لا يستطيع HAYRA حذف سجلات الشبكة. استخدم بيانات عائلية وهمية."],
+      ["الوصول إلى Gmail", "عندما يربط المسؤول حساب Gmail نحصل من Google على عنوان المرسل الموثّق وإذن الإرسال. نحفظ العنوان ونشفّر بيانات اعتماد عميل OAuth ورمز التجديد. نرسل عنوان المستلم ومحتوى الرسالة إلى Google عبر واجهة Gmail لإرسال رسائل التحقق وإعادة تعيين كلمة المرور وإشعارات الأمانة والاختبار. لا نقرأ البريد الوارد. يمكن للأعضاء تلقي الرموز دون منح إذن الوصول إلى Gmail."],
+      ["التخزين والمشاركة", "يعمل التطبيق على Render ويحفظ السجلات في قاعدة بيانات Neon. تنتهي صلاحية الجلسات والرموز وقد تبقى سجلات الحساب والمعاملات والملاحظات والأمان محفوظة. لا نبيع بيانات Google ولا نستخدمها للإعلانات. نستخدم بيانات واجهات Google للوظائف المذكورة فقط وفق متطلبات الاستخدام المحدود. يمكن لصاحب الحساب إلغاء الإذن في إعدادات Google."]
+    ],
+    "terms": [
+      ["بيئة الاختبار", "يتيح HAYRA تجربة التبرعات على شبكة Stellar التجريبية. استخدم عملات XLM التجريبية فقط. لا تثبت السجلات تسليم مساعدات فعلية ولا تُعد إيصالات تبرع. قد تتم إعادة ضبط الشبكة."],
+      ["الحسابات والتوقيع", "اربط فقط الحسابات والمحافظ التجريبية المصرح لك باستخدامها. لا تشارك كلمة المرور أو رمز التحقق أو المفتاح الخاص. راجع الشبكة والمستلم والمبلغ وشروط العقد قبل التوقيع. لا يستطيع HAYRA التراجع عن معاملة مؤكدة على الشبكة."],
+      ["الأمانة والاستخدام المسؤول", "الأمانات وحساب الحصص أمثلة تجريبية. لا تقدم استشارة قانونية أو دينية ولا تحدد حقوق الإرث ولا تضمن الدفع. استخدم بيانات عائلية وهمية. لا تدخل حسابات الآخرين دون إذن ولا تسئ استخدام إرسال الرسائل."]
+    ],
+    "contact": ["التواصل وطلبات البيانات", "للاستفسار أو طلب الوصول إلى بياناتك أو تصحيحها أو حذفها، راسل عنوان دعم HAYRA الظاهر على شاشة موافقة Google. لا ترسل كلمات مرور أو رموز تحقق أو مفاتيح خاصة."],
+    "revoke": "إدارة اتصالات Google",
+    "limited": "سياسة بيانات المستخدم لخدمات واجهات Google"
+  }
+}

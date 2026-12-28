@@ -485,5 +485,7 @@
   "gmailConnect": "Connect Gmail",
   "gmailFailed": "Gmail request failed. Check the API, send permission and redirect URI, then reconnect.",
   "gmailRender": "Render Free blocks SMTP. Connect a Gmail API account to send codes.",
-  "gmailSetup": "Enable Gmail API. Create a Web application OAuth client and register the redirect URI below. Do not enter a Google app password."
+  "gmailSetup": "Enable Gmail API. Create a Web application OAuth client and register the redirect URI below. Do not enter a Google app password.",
+  "legal.privacy": "Privacy Policy",
+  "legal.terms": "Terms of Service"
 }

@@ -71,3 +71,22 @@ test('Eksik kampanya alanları Türkçeye döner',async({page})=>{
  await expect(page.getByText('Título de prueba')).toBeVisible()
  await expect(page.getByText('Türkçe açıklama')).toBeVisible()
 })
+
+for (const lang of ['tr', 'en', 'es', 'ar']) {
+  test(lang + ' public policy links and mobile layout', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 820 })
+    await page.goto('/' + lang)
+    for (const kind of ['privacy', 'terms']) {
+      const path = '/' + lang + '/' + kind
+      const link = page.locator('footer a[href="' + path + '"]')
+      const title = await link.innerText()
+      await link.click()
+      await expect(page.locator('main h1')).toHaveText(title)
+      await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+      if (kind === 'privacy') await expect(page.locator('main')).toContainText('Gmail')
+      await page.locator('footer .brand').click()
+      await expect(page).toHaveURL(new RegExp('/' + lang + '$'))
+    }
+  })
+}

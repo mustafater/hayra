@@ -485,5 +485,7 @@
   "gmailConnect": "Conectar Gmail",
   "gmailFailed": "Error de Gmail. Revisa la API, el permiso de envío y la URI de redirección. Vuelve a conectar la cuenta.",
   "gmailRender": "Render Free bloquea SMTP. Conecta una cuenta con la API de Gmail para enviar códigos.",
-  "gmailSetup": "Activa la API de Gmail. Crea un cliente OAuth de aplicación web y registra esta URI de redirección. No uses una contraseña de aplicación."
+  "gmailSetup": "Activa la API de Gmail. Crea un cliente OAuth de aplicación web y registra esta URI de redirección. No uses una contraseña de aplicación.",
+  "legal.privacy": "Política de privacidad",
+  "legal.terms": "Condiciones de uso"
 }

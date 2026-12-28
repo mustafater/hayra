@@ -73,3 +73,12 @@ input:not([type=checkbox]){width:100%;border:1px solid #afc4ba;padding:12px;marg
 @media(max-width:950px){nav{display:none}.mobile{display:block}.bar .primary{margin-left:auto}.drop{display:flex;flex-direction:column;align-items:center;gap:18px;padding:20px}.cards{grid-template-columns:repeat(2,1fr)}.actions a{padding:13px 16px}.hero p{font-size:17px}}
 @media(max-width:740px){.bar{height:70px;gap:8px}.brand{font-size:18px;gap:4px}.brand img{width:31px}.bar .primary{font-size:12px;padding:10px 12px}.heroGrid,.cards{grid-template-columns:1fr}.heroGrid{padding:45px 0 12px}.art{width:min(96%,410px);margin:18px auto 0}h1{font-size:clamp(56px,15vw,79px)}.hero p{font-size:16px}.heading{flex-wrap:wrap}.actions{gap:7px}.actions a{font-size:14px;padding:13px 15px}.blockSpace{padding-block:46px}.line,footer .bar{flex-wrap:wrap;font-size:13px}.card{padding:22px}dialog{padding:20px}.note{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+footer .siteFooter{height:auto;min-height:86px;padding-block:22px;flex-wrap:wrap}
+.policyLinks{display:flex;flex-wrap:wrap;gap:8px 22px}
+.policyLinks a{text-decoration:underline;text-underline-offset:4px}
+.legalPage{max-width:740px;padding-block:clamp(36px,6vw,80px);overflow-wrap:anywhere;line-height:1.8}
+.legalPage h1{font-size:clamp(36px,5vw,62px);line-height:1.22;letter-spacing:normal}
+.legalPage h2{font-size:23px;line-height:1.4;letter-spacing:normal;margin:30px 0 8px}
+.legalPage .policyLinks{margin-top:20px}
+@media(max-width:740px){footer .siteFooter{gap:18px;font-size:15px}footer .policyLinks{width:100%}}

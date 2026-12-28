@@ -1,4 +1,5 @@
 'use client'
+import {Footer} from './Footer'
 import {motion} from 'motion/react'
 import {ArrowRight, ShieldCheck, ChevronDown} from 'lucide-react'
 import {Button} from '@/components/ui/button'
@@ -23,7 +24,6 @@ function SideArtwork({left,right,eager=false}:{left:string,right:string,eager?:b
 export function Landing(){
 const s=useSession()
  const {home, amount, hash, denied, setDenied, warning, lang, t, url, date, section}=s
-function Brand(){return <a href={url("")} className="brand"><img width="42" height="42" alt="" src="/icon.svg"/>HAYRA</a>}
  return <><Navbar {...s}/>{denied&&<p role="alert">{t("Yetkiniz yoktur.")} <button aria-label={t("Uyarıyı kapat")} onClick={()=>setDenied(false)}>×</button></p>}{warning}
 
  <main><section className="hero landingArtSection">
@@ -53,6 +53,6 @@ function Brand(){return <a href={url("")} className="brand"><img width="42" heig
  <details><summary>{t("Hangi cüzdanı kullanabilirim?")}</summary>{t("Freighter’da Testnet seçin ve test XLM alın.")} {process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?t("WalletConnect üzerinden Stellar Testnet destekli bir cüzdan da kullanabilirsiniz."):t("WalletConnect bu kurulumda etkin değil.")} {t("Gizli anahtarınızı asla paylaşmayın.")}</details>
  <details><summary>{t("Hangi bilgiler herkese açık?")}</summary>{t("Stellar adresleri ve tutarlar ağda görünür. İsim ve vekâlet sunucuda saklanır. Deneme için örnek isim kullanın.")}</details>
  </div></section></main>
- <footer><div className="wrap bar"><Brand/>{t("Bir niyet, bin iyilik.")}<a href="#">{t("Yukarı ↑")}</a></div></footer>
+ <Footer url={url} t={t}/>
 </>
 }
