@@ -75,7 +75,7 @@ async function api(action:string,data:object={}){
  if(data.profile&&path==='/account')setRows(await api('mine'))
  if(path==='/admin'&&section!=='login'&&!data.admin){location.replace(url('/admin/login?uyari=yetki'));return data}
  if(path==='/admin'&&data.admin&&section==='login'){location.replace(url('/admin'));return data}
- if(path==='/admin'&&data.admin&&!['login','campaigns','mail','halal'].includes(section)){
+ if(path==='/admin'&&data.admin&&!['login','campaigns','mail','halal','metrics','monitoring','events','feedback','security','challenges'].includes(section)){
  const a=await api(section);setRows(a.rows);setMembers(a.members);setRequests(a.requests)
  }
  setReady(true)
