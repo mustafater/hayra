@@ -20,3 +20,6 @@ playwright-report/
 /.aws/
 /.codex/
 /.agents/
+
+# Private onboarding workbooks
+*.xlsx
