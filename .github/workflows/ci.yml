@@ -62,4 +62,4 @@ jobs:
           HOOK: ${{ secrets.DEMO_DEPLOY_HOOK }}
         run: |
           test -n "$HOOK"
-          curl --proto '=https' --fail --silent --max-time 30 --output /dev/null --request POST "$HOOK"
+          curl --proto '=https' --fail --silent --max-time 30 --output /dev/null --request POST "${HOOK}&ref=${GITHUB_SHA}"

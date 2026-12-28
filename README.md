@@ -16,6 +16,8 @@
 
 ## Stellar Journey · Levels 4–6
 
+[Render + Neon kurulum rehberi / Deployment guide](docs/render.md)
+
 [![HAYRA CI](https://github.com/mustafater/hayra/actions/workflows/ci.yml/badge.svg)](https://github.com/mustafater/hayra/actions/workflows/ci.yml)
 
 **TR** · Bu sürüm yerel Testnet geliştirmesidir. CI rozeti GitHub'a gönderildikten sonra sonuç gösterir. Görüntüler izole testlerden alınmıştır. İzleme ekranındaki hata oranına kasıtlı erişim reddi testleri dahildir.
