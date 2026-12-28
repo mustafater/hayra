@@ -506,5 +506,10 @@
   "help.wallet": "How do I connect a wallet?",
   "help.walletBody": "Select Stellar Testnet in Freighter and choose Connect wallet in HAYRA. Check the address, network and request before signing.",
   "help.security": "How do I protect my account?",
-  "help.securityBody": "Ignore codes you did not request. Never share passwords, codes or wallet secret keys."
+  "help.securityBody": "Ignore codes you did not request. Never share passwords, codes or wallet secret keys.",
+  "auth.signedIn": "You’re signed in",
+  "auth.switchForSignup": "Sign out of your current account to create a new one.",
+  "auth.switchAccount": "Sign out to continue with a different account.",
+  "auth.signOutRegister": "Sign out and register",
+  "auth.signOutContinue": "Sign out and continue"
 }

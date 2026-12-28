@@ -109,3 +109,29 @@ test('Mobile code entry supports RTL, paste, expiry and help',async({page})=>{
  await expect(page.locator('.otpTimer progress')).toHaveAttribute('value','0')
  await expect(page.locator('.auth form button')).toBeDisabled()
 })
+
+test('Signed-in visitors can return to their account or sign out to register',async({page})=>{
+ let signedIn=true
+ await page.setViewportSize({width:360,height:800})
+ await page.route('**/api/campaigns',route=>route.fulfill({json:{
+  profile:signedIn?{addresses:[],name:'Test'}:null,campaigns:[],recent:[],total:'0',size:0
+ }}))
+ await page.route('**/api/auth/logout',route=>{
+  signedIn=false
+  return route.fulfill({json:{ok:true}})
+ })
+ for(const [lang,path] of [['en','login'],['es','forgot-password'],['ar','register'],['tr','register']]){
+  await page.goto('/'+lang+'/'+path)
+  const card=page.locator('main .auth')
+  await expect(card.locator('h2')).toBeVisible()
+  await expect(card.locator('a')).toHaveAttribute('href','/'+lang+'/account')
+  await expect(card.locator('button')).toBeEnabled()
+  await expect(card.locator('input[name=email]')).toHaveCount(0)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+ }
+ expect(signedIn).toBe(true)
+ await page.getByRole('button',{name:'Çıkış yap ve üye ol'}).click()
+ await expect(page.locator('main input[name=first]')).toBeVisible()
+ await expect(page).toHaveURL(/\/tr\/register$/)
+ expect(signedIn).toBe(false)
+})

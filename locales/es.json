@@ -506,5 +506,10 @@
   "help.wallet": "¿Cómo conecto mi billetera?",
   "help.walletBody": "Selecciona Stellar Testnet en Freighter y elige Conectar billetera en HAYRA. Comprueba la dirección, la red y la solicitud antes de firmar.",
   "help.security": "¿Cómo protejo mi cuenta?",
-  "help.securityBody": "Ignora los códigos que no hayas solicitado. No compartas contraseñas, códigos ni claves privadas de tu billetera."
+  "help.securityBody": "Ignora los códigos que no hayas solicitado. No compartas contraseñas, códigos ni claves privadas de tu billetera.",
+  "auth.signedIn": "Ya has iniciado sesión",
+  "auth.switchForSignup": "Cierra la sesión actual para crear una cuenta nueva.",
+  "auth.switchAccount": "Cierra sesión para continuar con otra cuenta.",
+  "auth.signOutRegister": "Salir y registrarme",
+  "auth.signOutContinue": "Salir y continuar"
 }

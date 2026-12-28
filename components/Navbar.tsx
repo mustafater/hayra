@@ -12,7 +12,7 @@ function Brand(){return <a href={url("")} className="brand"><img width="42" heig
  const nav=<><a href={url("/donate")} onClick={()=>{setFilter('all');setMenu(false)}}>{t("Bağışlar")}</a><a href={url("#seffaf")}>{t("Şeffaflık")}</a>{user?<>
  {home.wallet?<a className="walletAddress" href={url("/account")} title={home.wallet} aria-label={t("Cüzdan adresi")+' '+home.wallet}><Wallet size={16}/>{short(home.wallet)}</a>
  :<button className="walletAddress" disabled={busy} onClick={()=>{setMenu(false);void task(connect)}}><Wallet size={16}/>{t("Cüzdan bağla")}</button>}
- <a href={url("/account")}>{t("Bağışlarım")}</a><button onClick={()=>task(async()=>{await api('logout');sessionStorage.removeItem('donate');location.assign(url(''))})}>{t("Çıkış")}</button></>:<a href={url("/register")}>{t("Üye ol")}</a>}
+ <a href={url("/account")}>{t("Bağışlarım")}</a><button onClick={()=>task(s.signOut)}>{t("Çıkış")}</button></>:<a href={url("/register")}>{t("Üye ol")}</a>}
  {home.admin?<a href={url('/admin')}>{t("Yönetim")}</a>
  :user?.canAdmin&&<a href={url('/admin/login')}>{t("Yönetici girişi")}</a>}
  {home.admin&&<button disabled={busy} onClick={()=>task(async()=>{await api('adminLogout');location.assign(url('/admin/login'))})}>{t("Yönetici çıkışı")}</button>}</>

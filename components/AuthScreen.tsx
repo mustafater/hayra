@@ -39,9 +39,17 @@ const s=useSession()
  </>}
  <a className="hash" href={url(signup||verify||forgot?'/login':'/register')}>{signup||verify||forgot?t("Giriş yap"):t("Hesabınız yok mu? Üye olun")} →</a>
  </article>
-if(user&&!verify&&ready){return <a href={url('/account')}>{t("Hesabım")}</a>}
+ const signedIn=user&&!verify&&<article className="auth">
+   <small><i/> HAYRA</small>
+   <h2>{t('auth.signedIn')}</h2>
+   <p>{t(signup?'auth.switchForSignup':'auth.switchAccount')}</p>
+   <Button disabled={busy} onClick={()=>task(()=>s.signOut(path))}>
+     {t(signup?'auth.signOutRegister':'auth.signOutContinue')}
+   </Button>
+   <a className="hash" href={url('/account')}>{t('Hesabım')}</a>
+ </article>
  return <><Navbar {...s}/><main className="portal"><div className="wrap">
- {warning}{!ready?(!error&&t("Yükleniyor…")):authForm}
+ {warning}{!ready?(!error&&t("Yükleniyor…")):signedIn||authForm}
  </div></main></>
 
 }

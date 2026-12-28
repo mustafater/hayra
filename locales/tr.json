@@ -506,5 +506,10 @@
   "help.wallet": "Cüzdanımı nasıl bağlarım?",
   "help.walletBody": "Freighter’da Stellar Testnet ağını seçin. HAYRA’da Cüzdan bağla seçeneğini kullanın. İmzadan önce adresi, ağı ve talebi kontrol edin.",
   "help.security": "Hesabımı nasıl korurum?",
-  "help.securityBody": "İstemediğiniz doğrulama kodlarını dikkate almayın. Şifrenizi, kodlarınızı ve cüzdan gizli anahtarınızı kimseyle paylaşmayın."
+  "help.securityBody": "İstemediğiniz doğrulama kodlarını dikkate almayın. Şifrenizi, kodlarınızı ve cüzdan gizli anahtarınızı kimseyle paylaşmayın.",
+  "auth.signedIn": "Oturumunuz açık",
+  "auth.switchForSignup": "Yeni bir hesap oluşturmak için önce mevcut hesabınızdan çıkış yapın.",
+  "auth.switchAccount": "Başka bir hesapla devam etmek için önce çıkış yapın.",
+  "auth.signOutRegister": "Çıkış yap ve üye ol",
+  "auth.signOutContinue": "Çıkış yap ve devam et"
 }

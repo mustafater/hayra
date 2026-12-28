@@ -98,6 +98,11 @@ async function api(action:string,data:object={}){
  history.replaceState(null,'',url('/donate?campaign='+encodeURIComponent(chosen.id)))}
  }
  }
+ async function signOut(destination=''){
+  await api('logout')
+  sessionStorage.removeItem('donate')
+  location.replace(url(destination))
+ }
  function finish(){location.assign(url(sessionStorage.donate?'/donate':'/account'))}
  async function connect(){
  const w=await import('@/lib/wallet')
@@ -114,7 +119,7 @@ async function api(action:string,data:object={}){
  async function change(action:string,data:object){await api(action,data);await reload()}
  const warning=error&&<p role="alert">{error}</p>
 
- return {home,setHome,busy,error,setError,menu,setMenu,filter,setFilter,panel,setPanel,rows,setRows,selected,select,amount,setAmount,count,setCount,name,setName,ok,setOk,payment,setPayment,hash,setHash,edit,setEdit,dialog,task,path,denied,setDenied,showPassword,setShowPassword,theme,ready,enroll,members,requests,user,admin,apply,reload,finish,connect,change,warning,lang,t,url,api,date,section}
+ return {home,setHome,busy,error,setError,menu,setMenu,filter,setFilter,panel,setPanel,rows,setRows,selected,select,amount,setAmount,count,setCount,name,setName,ok,setOk,payment,setPayment,hash,setHash,edit,setEdit,dialog,task,path,denied,setDenied,showPassword,setShowPassword,theme,ready,enroll,members,requests,user,admin,apply,reload,finish,signOut,connect,change,warning,lang,t,url,api,date,section}
 }
 export type Session=ReturnType<typeof useSession>
 export {short,link,priority}
