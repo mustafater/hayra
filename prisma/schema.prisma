@@ -163,3 +163,51 @@ model EscrowNotice {
  retry DateTime @default(now())
  @@index([sent,retry])
 }
+
+model ChainEvent {
+ id String @id
+ contract String
+ ledger Int
+ escrowId String
+ state String
+ hash String
+ created DateTime
+ @@index([contract,ledger])
+ @@index([escrowId,ledger])
+}
+
+model ChainCursor {
+ contract String @id
+ cursor String
+ ledger Int
+ updated DateTime @updatedAt
+}
+
+model HealthSample {
+ id String @id @default(cuid())
+ kind String
+ status Int
+ ms Int
+ created DateTime @default(now())
+ @@index([kind,created])
+ @@index([created])
+}
+
+model Feedback {
+ id String @id
+ wallet String
+ rating Int
+ ease Int
+ notes String
+ consent Boolean
+ status String @default("open")
+ commit String?
+ created DateTime @default(now())
+ @@index([wallet])
+}
+
+model ReviewEvidence {
+ item String @id
+ link String
+ updated DateTime @updatedAt
+}
