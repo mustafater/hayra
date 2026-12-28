@@ -35,6 +35,37 @@ test('Yönetici Freighter imzasıyla üyelik olmadan tüm panele erişir ve çı
  expect(session.find(c=>c.name==='hayra-admin')).toMatchObject({httpOnly:true,secure:true,sameSite:'Strict'})
  expect(session.find(c=>c.name==='hayra')).toBeUndefined()
 
+ for(const route of ['metrics','monitoring','feedback','events','security','challenges']){
+  expect((await page.request.get('/api/admin/insights/'+route)).status()).toBe(200)
+  await page.goto('/tr/admin/'+route)
+  await expect(page.getByTestId('insights').locator('article').first()).toBeVisible()
+  if(process.env.HAYRA_CAPTURE==="1" && ["metrics","monitoring"].includes(route))await page.getByTestId("insights").screenshot({path:"docs/images/"+route+".png"})
+  if(route==='security'){
+   const path='/api/admin/insights/security'
+   const headers={Origin:process.env.APP_ORIGIN!}
+   expect((await page.request.post(path,{headers,data:{item:'roles',link:'javascript:void(0)'}})).status()).toBe(400)
+   expect((await page.request.post(path,{headers,data:{item:'roles',link:'https://example.invalid/test'}})).ok()).toBe(true)
+   expect((await (await page.request.get(path)).json()).proofs.roles).toBe('https://example.invalid/test')
+   expect((await page.request.post(path,{headers,data:{item:'roles',link:''}})).ok()).toBe(true)
+  }
+  if(route==='feedback'){
+   const {default:write}=await import('write-excel-file/node')
+   const {columns}=await import('../lib/challenges')
+   const buffer=await write([columns,['QA','test@example.org',Keypair.random().publicKey(),'4','5','QA sample','Improve','No']].map(row=>row.map(value=>({value})))).toBuffer()
+   await page.locator('input[type=file]').setInputFiles({name:'test.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer})
+   await expect(page.getByText('QA sample').first()).toBeVisible()
+   const download=page.waitForEvent('download')
+   await page.getByText('Excel indir',{exact:false}).click()
+   expect((await download).suggestedFilename()).toBe('hayra-private.xlsx')
+  }
+ }
+ for(const lang of ['tr','en','es','ar']){
+  await page.setViewportSize({width:360,height:800})
+  await page.goto('/'+lang+'/admin/metrics')
+  await expect(page.getByTestId('insights').locator('article').first()).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+ }
+ await page.setViewportSize({width:1280,height:820})
  for(const route of ['members','donations','requests','campaigns','mail']){
   await page.goto('/tr/admin/'+route)
   await expect(page.getByRole('heading',{name:'Yönetim paneli'})).toBeVisible()
