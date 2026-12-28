@@ -14,6 +14,34 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169e1)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ed)
 
+## Stellar Journey · Levels 4–6
+
+[![HAYRA CI](https://github.com/mustafater/hayra/actions/workflows/ci.yml/badge.svg)](https://github.com/mustafater/hayra/actions/workflows/ci.yml)
+
+**TR** · Bu sürüm yerel Testnet geliştirmesidir. CI rozeti GitHub'a gönderildikten sonra sonuç gösterir. Görüntüler izole testlerden alınmıştır. İzleme ekranındaki hata oranına kasıtlı erişim reddi testleri dahildir.
+
+**EN** · Local Testnet development build. The badge depends on a published workflow. The dashboard previews show isolated tests including intentional authorization failures and mocked Soroban outcomes. Live evidence is pending.
+
+<img src="docs/images/mobile-tr.jpg" alt="Türkçe mobil ana sayfa" width="260"> <img src="docs/images/mobile-en.jpg" alt="English mobile home page" width="260">
+
+[Architecture & API / Mimari](docs/architecture.md) · [Guide / Rehber](docs/guide.md) · [Security / Güvenlik](docs/security.md) · [Demo Day & video](docs/demo.md)
+
+| Level | Yerel uygulama / Local implementation | Bekleyen kanıt / Pending evidence |
+|---|---|---|
+| 🟢 4 · 8+ commits | [XLM SAC calls](contracts/halal-donation/src/lib.rs), mobile layout, [CI/CD](.github/workflows/ci.yml) | Live demo, passing Actions run, deployed v2 and XLM SAC addresses with confirmed transaction hash |
+| 🔵 5 · 10+ commits | [Google Form template](scripts/onboarding.gs), private XLSX export, [feedback workflow](docs/guide.md), MVP walkthrough | Demo recording, 5+ consenting real Testnet users and Explorer links, restricted workbook, feedback and improvement commit |
+| ⚫ 6 · 30+ commits | [Metrics](docs/images/metrics.png), [monitoring](docs/images/monitoring.png), [event indexing](services/indexer.ts), [two approvals](contracts/halal-donation/src/test.rs) | 30+ verified active participants, live dashboards, security sign-off, community post and deployed feature proof |
+
+**TR** · Yönetici ve bağışçı aynı emanet kimliği, kanıt özeti, alıcı, tutar ve son tarihi iki ayrı işlemde onaylar. XLM sözleşmesi ödeme için çağrılır. Özel token veya likidite havuzu kullanılmaz. İndeksleyici, başarılı olayları kaldığı yerden alır. Yönetim panelinin yarışma bölümünde kanıtları ve izinli adresleri takip edin.
+
+**EN** · Admin and donor authorize the same escrow ID, evidence digest, recipient, amount and deadline in separate calls. The contract then invokes the native XLM Stellar Asset Contract. No custom token or pool is used. An incremental event index feeds the authenticated dashboard through refresh events. See [deployment and API notes](docs/architecture.md) for cursor recovery and monitoring.
+
+### Geri bildirim yol haritası / Feedback roadmap
+
+İlk beş gerçek katılımcının puanlarını ve önerilerini değerlendirin. En sık yaşanan sorunu seçin, çözümü test edin ve bu bölüme commit bağlantısını ekleyin. Otuz aktif kullanıcıya ulaşıldığında geri dönüş oranlarını yeniden karşılaştırın.
+
+Review the first five real responses, prioritize a recurring issue, ship a tested change and link the commit here. Compare retention after reaching thirty active users. No verified participant list or feedback-driven release is available yet. Keep names and email addresses private. Include a restricted reviewer link for the full workbook and only approved public Explorer links.
+
 <a id="tr"></a>
 
 ## Türkçe
@@ -252,7 +280,9 @@ npm run dev
 | `LOCAL_MAIL` | Yerel modda SMTP yoksa kodlar `.local-mail/` dizinine yazılır. | Local mode writes codes to `.local-mail/` when SMTP is absent. |
 | `SMTP_URL`, `MAIL_FROM` | Panelde kayıtlı ayar yoksa kullanılan SMTP ve gönderen. | SMTP and sender fallback when no saved panel settings exist. |
 | `MAIL_KEY` | Betiğin oluşturduğu şifreleme anahtarı. Veritabanı yedeğinden ayrı koruyun. | Script-generated encryption key. Back it up separately from the database. |
-| `HAYRA_ESCROW_ID` | Testnet sözleşme adresi. | Deployed Testnet contract address. |
+| `HAYRA_ESCROW_ID` | Eski emanet sözleşmesi. | Legacy contract for existing records. |
+| `HAYRA_ESCROW_V2_ID` | Çift onaylı yeni sözleşme. | New two-approval contract. |
+| `NEXT_PUBLIC_FEEDBACK_FORM` | Google Form yanıt adresi. | Google Form respondent URL at build time. |
 | `HAYRA_REVIEWER` | Bağımsız doğrulayıcının açık adresi. | Independent reviewer’s public address. |
 | `HAYRA_CRON_TOKEN` | Zamanlayıcı için en az 32 karakterlik rastgele değer. | Random worker credential of at least 32 characters. |
 | `HAYRA_RELAYER_SECRET` | Yalnızca ağ ücreti ödeyen ayrı Testnet hesabının gizli anahtarı. | Secret key of a separate Testnet fee-paying account. |
@@ -267,7 +297,7 @@ npm run dev
 
 **TR** — Rust, `wasm32v1-none` hedefi ve Stellar CLI gerekir. Aşağıdaki komutlar yerel test ve derleme içindir. Testnet’e yayımlamak için [kurucu adresleri ve dağıtım komutunu](contracts/halal-donation/README.md) inceleyin. Kurum, yönetici ve doğrulayıcı için farklı hesaplar kullanın.
 
-**EN** — Install Rust, the `wasm32v1-none` target and Stellar CLI. The commands below test and compile locally. For Testnet deployment, supply distinct admin, charity and reviewer accounts in the [constructor and deployment example](contracts/halal-donation/README.md). Set `HAYRA_ESCROW_ID` to the resulting contract ID.
+**EN** — Install Rust, the `wasm32v1-none` target and Stellar CLI. The commands below test and compile locally. For Testnet deployment, supply distinct admin, charity and reviewer accounts in the [constructor and deployment example](contracts/halal-donation/README.md). Set `HAYRA_ESCROW_V2_ID` to the resulting contract ID. Keep the old ID for existing records.
 
 ```bash
 rustup target add wasm32v1-none
