@@ -1,3 +1,4 @@
+import type { mailContent } from './mail-content'
 import { createHash, randomBytes } from 'node:crypto'
 import nodemailer from 'nodemailer'
 import { origin } from './origin'
@@ -82,8 +83,7 @@ export async function sendGmail(
   grant: Grant,
   from: { name: string; address: string },
   to: string,
-  subject: string,
-  text: string,
+  message: ReturnType<typeof mailContent>,
 ) {
   const data = await token(grant, {
     grant_type: 'refresh_token',
@@ -95,7 +95,7 @@ export async function sendGmail(
       buffer: true,
       newline: 'windows',
     })
-    .sendMail({ from, to, subject, text })
+    .sendMail({ from, to, ...message })
   const raw = Buffer.from(mime.message as Buffer).toString('base64url')
   const response = await request(
     'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',

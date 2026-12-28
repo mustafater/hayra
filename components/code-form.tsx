@@ -44,7 +44,7 @@ export function CodeForm({api,finish,local}:{api:Api,finish:()=>void,local:boole
   finally{setBusy(false)}
  }
  return <article className="auth">
- <small><MailCheck size={18}/> HAYRA · E-POSTA</small>
+ <small><MailCheck size={18}/> HAYRA · {t("E-posta")}</small>
  {phase==='invalid'?<><h2>{t("Yeni kod gerekli")}</h2><p>{t("Eski bağlantılar artık kullanılmıyor.")}</p><a href={url("/register")}>{t("Üye ol")}</a> · <a href={url("/forgot-password")}>{t("Şifremi unuttum")}</a></>:
  phase==='done'?<><h2>{t("Şifreniz güncellendi")}</h2><p>{t("Önceki oturumlarınız kapatıldı.")}</p><a className="hash" href={url("/login")}>{t("Giriş yap →")}</a></>:
  phase==='password'?<form onSubmit={e=>{e.preventDefault();void submit('reset',new FormData(e.currentTarget).get('password'))}}>
@@ -56,11 +56,21 @@ export function CodeForm({api,finish,local}:{api:Api,finish:()=>void,local:boole
  <h2>{reset?t("Şifre yenileme"):t("E-postanı doğrula")}</h2>
  <p role="status">{sent?t("Yeni kod istendi.")+' ':''}{local?t("Test modu · Projenin .local-mail klasöründeki son iletiden kodu alın."):reset?t("Bu e-posta ile bir hesap varsa yenileme kodu gönderildi."):t("E-postanıza gönderilen 6 haneli kodu girin.")}</p>
  <form onSubmit={e=>{e.preventDefault();void submit('verify')}}>
- <label>{t("Doğrulama kodu")}<input className="otpInput" autoFocus required inputMode="numeric" autoComplete="one-time-code" placeholder="000000" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))}/></label>
- <p>{time?t("Kalan süre")+' '+Math.floor(time/60)+':'+String(time%60).padStart(2,'0'):t("Kodun süresi doldu. İşlemi yeniden başlatın.")}</p>
+ <label htmlFor="otp">{t("Doğrulama kodu")}</label>
+ <div className="otpSlots" dir="ltr">
+   {Array.from({length:6},(_,i)=><span aria-hidden="true" key={i}/>)}
+   <input id="otp" className="otpInput" autoFocus required inputMode="numeric" autoComplete="one-time-code"
+     aria-describedby="otpRemaining" value={code} onChange={e=>setCode(e.target.value
+       .replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15)).replace(/\D/g,'').slice(0,6))}/>
+ </div>
+ <div className="otpTimer">
+   <p id="otpRemaining">{time?<>{t("Kalan süre")} <bdi dir="ltr">{Math.floor(time/60)}:{String(time%60).padStart(2,'0')}</bdi></>:t("Kodun süresi doldu. İşlemi yeniden başlatın.")}</p>
+   <progress aria-label={t('Kalan süre')} max={600} value={time}/>
+ </div>
  <Button disabled={busy||code.length!==6||!time}>{reset?t("Kodu doğrula"):t("Üyeliği doğrula")}</Button>
  </form>
- {time>0&&<Button variant="outline" disabled={busy||time>540} onClick={()=>submit('resend')}>{time>540?t("Tekrar gönder ·")+' '+(time-540)+' sn':t("Kodu tekrar gönder")}</Button>}
+ {time>0&&<Button variant="outline" disabled={busy||time>540} onClick={()=>submit('resend')}>{time>540?t("Tekrar gönder ·")+' '+(time-540)+' '+t('otp.seconds'):t("Kodu tekrar gönder")}</Button>}
+ <p className="otpHelp">{t('otp.spam')} <a href={url('/help')} target="_blank" rel="noopener">{t('help.title')}</a></p>
  </>}
  {error&&<p role="alert">{error}</p>}
  {phase!=='done'&&phase!=='invalid'&&<a href={again} className="hash">{t("İşlemi yeniden başlat")}</a>}

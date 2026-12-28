@@ -1,4 +1,4 @@
-import {translate} from './i18n'
+import {mailContent} from './mail-content'
 import {gmailHost,sendGmail} from './gmail'
 import {origin} from './origin'
 import {createCipheriv,createDecipheriv,createHash,randomBytes} from 'node:crypto'
@@ -60,17 +60,13 @@ export async function reserve(db:PrismaClient,id:string){
  })
 }
 export async function deliver(db:PrismaClient,email:string,purpose:string,code?:string,lang='tr'){
- const t=(s:string)=>translate(lang,s)
  const config=await db.mailConfig.findUnique({where:{id:1}})
- const subject=purpose==='escrow'?t('Helal Bağış'):purpose==='test'?t('Bağlantı testi'):purpose==='reset'?t('Şifre yenileme kodu'):t('Üyelik doğrulama kodu')
- const text='HAYRA · '+subject+'\n\n'+(purpose==='escrow'?t(code||'')+'\n'+origin+'/'+lang+'/halal':code?
- t('Doğrulama kodunuz: ')+code+'\n\n'+t('Kod 10 dakika geçerlidir. İşlemi başlattığınız tarayıcıda girin. Kimseyle paylaşmayın. Bu işlemi siz başlatmadıysanız iletiyi dikkate almayın.'):
- t('HAYRA posta ayarlarından gönderilen test iletisidir.'))
+ const message=mailContent(purpose,code,lang)
  if(!config&&localMode){
   if(purpose==='test')throw Error('SMTP')
   await mkdir('.local-mail',{recursive:true,mode:0o700})
   const tag=createHash('sha256').update(email).digest('hex').slice(0,10)
-  await writeFile('.local-mail/'+Date.now()+'-'+tag+'.txt',email+'\n'+text,{mode:0o600,flag:'wx'})
+  await writeFile('.local-mail/'+Date.now()+'-'+tag+'.txt',email+'\n'+message.text,{mode:0o600,flag:'wx'})
   return
  }
  if(!config&&(!process.env.SMTP_URL||!process.env.MAIL_FROM))throw Error('SMTP')
@@ -80,11 +76,11 @@ export async function deliver(db:PrismaClient,email:string,purpose:string,code?:
  let failure:SmtpDeliveryError|undefined
  try{
   if(gmail){
-   await sendGmail(JSON.parse(open({...config,email:gmailHost+config.email})),{name:config.name,address:config.email},email,subject,text)
+   await sendGmail(JSON.parse(open({...config,email:gmailHost+config.email})),{name:config.name,address:config.email},email,message)
    result='accepted'
   }else{
   const sender=config?transport(config,open(config)):nodemailer.createTransport(process.env.SMTP_URL!)
-  const info=await sender.sendMail({from:config?{name:config.name,address:config.email}:process.env.MAIL_FROM,to:email,subject:'HAYRA · '+subject,text})
+  const info=await sender.sendMail({from:config?{name:config.name,address:config.email}:process.env.MAIL_FROM,to:email,...message})
   result=info.accepted.length?'accepted':'failed'
   }
  }catch(e){

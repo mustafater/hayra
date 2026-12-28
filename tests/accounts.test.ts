@@ -351,6 +351,9 @@ test('Gmail API connects once to the signed admin and submits registration mail 
  const mime=Buffer.from(JSON.parse(mock.mock.calls.at(-1)?.[1].body).raw,'base64url').toString()
  expect(mime).toContain(email)
  expect(mime).toContain(sender)
+ for(const part of ['multipart/alternative','text/plain','text/html','Content-ID: <mark@hayra>','image/png']){
+  expect(mime).toContain(part)
+ }
  }finally{
  vi.unstubAllGlobals()
  vi.unstubAllEnvs()

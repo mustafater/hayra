@@ -8,6 +8,7 @@ export function Footer({ url, t }: Pick<Session, 'url' | 't'>) {
       <div className="policyLinks">
         <a href={url('/privacy')}>{t('legal.privacy')}</a>
         <a href={url('/terms')}>{t('legal.terms')}</a>
+        <a href={url("/help")}>{t("help.title")}</a>
       </div>
       <a href="#">{t('Yukarı ↑')}</a>
     </div>

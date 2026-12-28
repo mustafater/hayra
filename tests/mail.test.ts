@@ -46,10 +46,10 @@ test('Gmail doğrulama, ayar koruması, sırlar ve sayaçlar',async()=>{
  expect(stats.periods[2]).toEqual({accepted:1,unknown:1,failed:1})
  expect(stats.config).not.toHaveProperty('encrypted')
  expect(JSON.stringify(stats)).not.toContain(input.secret)
- for(const [lang,subject] of [['en','Registration code'],['es','Código de registro'],['ar','رمز التسجيل']]){
+ for(const [lang,subject] of [['en','Verify your email address'],['es','Verifica tu correo electrónico'],['ar','تأكيد عنوان بريدك الإلكتروني']]){
   await deliver(db,'test@example.invalid','verify','123456',lang)
   expect(sendMail).toHaveBeenLastCalledWith(expect.objectContaining({
-   subject:'HAYRA · '+subject,
+   subject:'HAYRA – '+subject,
    text:expect.stringContaining('123456')
   }))
  }
@@ -97,10 +97,10 @@ test.each(['tr','en','es','ar'])('%s üyelik ve parola iletileri',async lang=>{
   create:async()=>({id:1}),update:async()=>({})
  }} as unknown as PrismaClient
  try{
-  for(const [purpose,key] of [['verify','Üyelik doğrulama kodu'],['reset','Şifre yenileme kodu']]){
+  for(const [purpose,key] of [['verify','mail.verify'],['reset','mail.reset']]){
    await deliver(db,'to@example.invalid',purpose,'123456',lang)
    const message=sendMail.mock.lastCall![0]
-   expect(message.subject).toBe('HAYRA · '+translate(lang,key))
+   expect(message.subject).toBe('HAYRA – '+translate(lang,key))
    expect(message.text).toContain(translate(lang,'Doğrulama kodunuz: ')+'123456')
   }
  }finally{vi.restoreAllMocks();vi.unstubAllEnvs()}
@@ -161,4 +161,23 @@ test('Gmail formu ve SMTP hataları ayrılır, başarısız doğrulama kayıtlı
   expect(await manageMail(db,{...input,action:'mailVerify',email:'another@gmail.com',secret:''})).toHaveProperty('error')
   expect(saved).toBe(previous)
  }finally{vi.restoreAllMocks();vi.unstubAllEnvs()}
+})
+
+test.each(['tr','en','es','ar'])('%s mail alternatives and safe links',async lang=>{
+ const {mailContent}=await import('../lib/mail-content')
+ for(const purpose of ['verify','reset','test','escrow']){
+  const {subject,html,text}=mailContent(purpose,purpose==='escrow'?'escrow_due1':'001234',lang)
+  expect(subject).not.toContain('001234')
+  expect(subject).not.toContain('mail.')
+  expect(html).toContain('dir="'+(lang==='ar'?'rtl':'ltr')+'"')
+  expect(html).toContain('cid:mark@hayra')
+  for(const part of [html,text]){
+   expect(part).toContain('/'+lang+'/help')
+   expect(part).toContain('/'+lang+'/privacy')
+   expect(part.includes('001234')).toBe(['verify','reset'].includes(purpose))
+   expect(part.includes('/'+lang+'/halal')).toBe(purpose==='escrow')
+  }
+ }
+ expect(mailContent('escrow','<script>',lang).html).not.toContain('<script>')
+ expect(()=>mailContent('verify','12345',lang)).toThrow()
 })

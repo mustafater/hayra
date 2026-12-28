@@ -76,7 +76,7 @@ for (const lang of ['tr', 'en', 'es', 'ar']) {
   test(lang + ' public policy links and mobile layout', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 820 })
     await page.goto('/' + lang)
-    for (const kind of ['privacy', 'terms']) {
+    for (const kind of ['privacy', 'terms', 'help']) {
       const path = '/' + lang + '/' + kind
       const link = page.locator('footer a[href="' + path + '"]')
       const title = await link.innerText()
@@ -90,3 +90,22 @@ for (const lang of ['tr', 'en', 'es', 'ar']) {
     }
   })
 }
+
+test('Mobile code entry supports RTL, paste, expiry and help',async({page})=>{
+ await page.setViewportSize({width:320,height:720})
+ await page.addInitScript(()=>sessionStorage.setItem('otp-verify',String(Date.now())))
+ await page.goto('/ar/verify?islem=verify')
+ const input=page.locator('#otp')
+ await expect(input).toBeVisible()
+ await input.pressSequentially('123456')
+ expect(await page.locator('.otpSlots').evaluate(node=>node.scrollLeft)).toBe(0)
+ expect(await input.evaluate(node=>node.scrollLeft)).toBe(0)
+ await input.fill('٠١٢ ٣٤٥')
+ await expect(input).toHaveValue('012345')
+ await expect(page.locator('.otpSlots span')).toHaveCount(6)
+ await expect(page.locator('.otpHelp a')).toHaveAttribute('href','/ar/help')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+ await page.evaluate(()=>sessionStorage.removeItem('otp-verify'))
+ await expect(page.locator('.otpTimer progress')).toHaveAttribute('value','0')
+ await expect(page.locator('.auth form button')).toBeDisabled()
+})
