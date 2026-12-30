@@ -1,3 +1,4 @@
+import { acceptsOrigin } from '../lib/origin'
 import type { NextRequest } from 'next/server'
 import {
   context,
@@ -5,7 +6,6 @@ import {
   digest,
   fail,
   json,
-  origin,
   random,
 } from '../lib/accounts'
 import { locale } from '../lib/i18n'
@@ -15,7 +15,7 @@ import { seal, open } from '../lib/mail'
 const kind = 'mail-oauth'
 export async function googleMail(req: NextRequest, start: boolean) {
   if (
-    req.headers.get('origin') !== origin ||
+    !acceptsOrigin(req.headers.get('origin')) ||
     !req.headers.get('content-type')?.startsWith('application/json')
   )
     return fail('Geçersiz kaynak', 403)

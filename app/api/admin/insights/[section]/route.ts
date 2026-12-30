@@ -1,5 +1,6 @@
+import { acceptsOrigin } from '@/lib/origin'
 import { NextRequest } from 'next/server'
-import { context, db, json, origin } from '@/lib/accounts'
+import { context, db, json } from '@/lib/accounts'
 import { levels, checks } from '@/lib/challenges'
 import { metrics } from '@/services/metrics'
 import { monitoring } from '@/services/monitoring'
@@ -69,7 +70,7 @@ export async function GET(req: NextRequest, { params }: Route) {
 }
 export async function POST(req: NextRequest, { params }: Route) {
   if (
-    req.headers.get('origin') !== origin ||
+    !acceptsOrigin(req.headers.get('origin')) ||
     !req.headers.get('content-type')?.startsWith('application/json') ||
     !(await context(req)).admin
   )

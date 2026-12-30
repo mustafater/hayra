@@ -9,6 +9,7 @@ export function AdminLogin(){
  const {busy,denied,ready,task,warning,t,url,api}=s
 
  async function signIn(){
+  s.setDenied(false)
   const wallet=await import('@/lib/wallet')
   const address=await wallet.connect()
   const challenge=await api('adminChallenge',{address})

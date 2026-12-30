@@ -8,8 +8,8 @@ import {Keypair,Networks,Transaction} from '@stellar/stellar-sdk'
 import fs from 'node:fs'
 function client(){
  const cookies=new Map<string,string>()
- async function post(action:string,body={},status=200){
- const req=new NextRequest(origin+'/api',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({action,...body})})
+ async function post(action:string,body={},status=200,browserOrigin=origin){
+ const req=new NextRequest(origin+'/api',{method:'POST',headers:{origin:browserOrigin,'content-type':'application/json'},body:JSON.stringify({action,...body})})
  for(const [k,v] of cookies)req.cookies.set(k,v)
  const res=await POST(req)
  for(const c of res.cookies.getAll())cookies.set(c.name,c.value)
@@ -360,4 +360,22 @@ test('Gmail API connects once to the signed admin and submits registration mail 
  await db.mailConfig.deleteMany({where:{email:sender}})
  await db.token.deleteMany({where:{wallet:{in:[email,key.publicKey()]}}})
  }
+})
+
+test('Yönetici imzası yalnızca isteğin başlatıldığı yerel portta geçerlidir',async()=>{
+ const key=Keypair.random(), session=client()
+ const forwarded='http://localhost:51292'
+ vi.stubEnv('ADMIN_WALLET',key.publicKey())
+ vi.stubEnv('HAYRA_LOCAL_BROWSER_PORT','51292')
+ try{
+  const address=key.publicKey()
+  await session.post('adminChallenge',{address},403,'http://localhost:51293')
+  const challenge=await session.post('adminChallenge',{address},200,forwarded)
+  const tx=new Transaction(challenge.xdr,Networks.TESTNET)
+  tx.sign(key)
+  const signed={xdr:tx.toXDR()}
+  await session.post('adminLogin',signed,401,origin)
+  await session.post('adminLogin',signed,200,forwarded)
+  await session.post('adminLogout',{},200,forwarded)
+ }finally{vi.unstubAllEnvs()}
 })

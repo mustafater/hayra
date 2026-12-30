@@ -1,10 +1,11 @@
+import { acceptsOrigin } from '../../../lib/origin'
 import { NextRequest } from 'next/server'
-import { context, fail, origin } from '../../../lib/accounts'
+import { context, fail } from '../../../lib/accounts'
 import { locale } from '../../../lib/i18n'
 import { escrow } from '../../../services/escrow'
 export async function POST(req: NextRequest) {
   if (
-    req.headers.get('origin') !== origin ||
+    !acceptsOrigin(req.headers.get('origin')) ||
     !req.headers.get('content-type')?.startsWith('application/json')
   )
     return fail('Geçersiz kaynak', 403)

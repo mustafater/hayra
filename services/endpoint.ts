@@ -1,3 +1,4 @@
+import { acceptsOrigin } from '../lib/origin'
 import { measure } from './monitoring'
 import { NextRequest } from 'next/server'
 import { context, origin, fail, db, json } from '../lib/accounts'
@@ -16,7 +17,7 @@ export function endpoint(fixed?: string) {
     return measure(async () => {
       if (
         req.method !== 'GET' &&
-        (req.headers.get('origin') !== origin ||
+        (!acceptsOrigin(req.headers.get('origin')) ||
           !req.headers.get('content-type')?.startsWith('application/json'))
       )
         return fail('Geçersiz kaynak', 403)

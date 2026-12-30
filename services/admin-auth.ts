@@ -11,6 +11,8 @@ const sessionSeconds=3600
 const cookieOptions={httpOnly:true,secure:origin.startsWith('https:')||process.env.NODE_ENV==='production',sameSite:'strict' as const,path:'/'}
 
 export async function adminAuth(req:NextRequest,body:Record<string,unknown>){
+ const requestOrigin=req.headers.get('origin')
+ if(!requestOrigin)return fail('Geçersiz kaynak',403)
  const previousSession=digest(req.cookies.get(sessionCookie)?.value||'')
  const previousChallenge=digest(req.cookies.get(challengeCookie)?.value||'')
  if(body.action==='adminLogout'){
@@ -28,12 +30,12 @@ export async function adminAuth(req:NextRequest,body:Record<string,unknown>){
   const secret=random()
   // The ephemeral source has no funds or signature. This challenge cannot be submitted as a payment.
   const transaction=new TransactionBuilder(new Account(Keypair.random().publicKey(),'0'),{fee:BASE_FEE,networkPassphrase:Networks.TESTNET})
-   .addOperation(Operation.manageData({source:address,name:'HAYRA admin',value:Buffer.from(digest(origin+' '+random()),'hex')}))
+   .addOperation(Operation.manageData({source:address,name:'HAYRA admin',value:Buffer.from(digest(requestOrigin+' '+random()),'hex')}))
    .setTimeout(challengeSeconds).build()
   await db.$transaction([
    db.token.deleteMany({where:{kind:challengeKind,OR:[{id:previousChallenge},{expires:{lte:new Date()}}]}}),
    db.token.create({data:{id:digest(secret),kind:challengeKind,wallet:address,expires:new Date(Date.now()+challengeSeconds*1000),
-    payload:{hash:transaction.hash().toString('hex'),origin}}})
+    payload:{hash:transaction.hash().toString('hex'),origin:requestOrigin}}})
   ])
   const response=json({xdr:transaction.toXDR()})
   response.cookies.set(challengeCookie,secret,{...cookieOptions,maxAge:challengeSeconds})
@@ -44,7 +46,7 @@ export async function adminAuth(req:NextRequest,body:Record<string,unknown>){
   const challenge=await db.token.findFirst({where:{id:previousChallenge,kind:challengeKind,wallet:address,expires:{gt:new Date()}}})
   if(!challenge)return fail('Yönetici imza isteğinin süresi doldu veya kullanıldı. Tekrar giriş yapın.',401)
   const expected=challenge.payload as {hash?:string,origin?:string}|null
-  if(typeof body.xdr!=='string'||expected?.origin!==origin)return fail('Yönetici imzası doğrulanamadı.',401)
+  if(typeof body.xdr!=='string'||expected?.origin!==requestOrigin)return fail('Yönetici imzası doğrulanamadı.',401)
   try{
    const transaction=new Transaction(body.xdr,Networks.TESTNET)
    if(transaction.hash().toString('hex')!==expected.hash||

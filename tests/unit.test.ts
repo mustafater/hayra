@@ -20,7 +20,7 @@ it('yalnızca beklenen ödeme kabul edilir',()=>{
 })
 
 import {languages,preferred,translate} from '../lib/i18n'
-import {resolveOrigin} from '../lib/origin'
+import {acceptsOrigin,resolveOrigin} from '../lib/origin'
 import tr from '../locales/tr.json'
 it('hesap, cihaz, tarayıcı ve varsayılan dil sırası',()=>{
  expect(preferred('es','ar','en')).toBe('es')
@@ -90,4 +90,14 @@ it('itirazda işçi dağıtım yapmaz, doğru günlerde hatırlatır',()=>{
  expect(reminder(d,59*day)).toBe('gift1')
  expect(reminder(d,60*day)).toBe('distribute')
  expect(reminder({...d,state:'disputed'},90*day)).toBeUndefined()
+})
+
+it('yalnızca yerel demo için yapılandırılan tarayıcı portunu kabul eder',()=>{
+ const local='http://localhost:3294', forwarded='http://localhost:51292'
+ expect(acceptsOrigin(local,local,'51292')).toBe(true)
+ expect(acceptsOrigin(forwarded,local,'51292')).toBe(true)
+ expect(acceptsOrigin(forwarded,local,'')).toBe(false)
+ expect(acceptsOrigin(forwarded,'https://hayra.onrender.com','51292')).toBe(false)
+ for(const value of [null,'null','http://localhost:51293','http://localhost.evil:51292','https://localhost:51292'])
+  expect(acceptsOrigin(value,local,'51292')).toBe(false)
 })
