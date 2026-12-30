@@ -269,3 +269,31 @@ test('Helal bağış aile formu ve ön onay',async({page})=>{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  }
 })
+
+test('Emanet ekranı açıkken ödeme, iade ve aile dağıtımı sınırları değişir',async({page})=>{
+ const wallet=Keypair.random().publicKey()
+ const now=Date.UTC(2026,11,30)
+ await page.clock.install({time:now})
+ await page.clock.pauseAt(now+1000)
+ const row={
+  id:'mock',state:'held',dual:true,owner:true,donor:wallet,amount:'1.0000000',
+  terms:'Kayıt anındaki koşullar',title:'Test',consent:'mock',proof:'mock',
+  family:[],history:[],notices:[],documents:[{action:'evidence',hash:'mock'}],
+  due:new Date(now+5000).toISOString(),expires:new Date(now+5000+30*86400000).toISOString()
+ }
+ await page.route('**/api/campaigns',r=>r.fulfill({json:{wallet,profile:{addresses:[wallet]},campaigns:[],recent:[],total:'0',size:0}}))
+ await page.route('**/api/escrow',r=>r.fulfill({json:{configured:true,rows:[row]}}))
+ await page.goto('/tr/halal')
+ await page.getByText('Kabul edilen koşullar').click()
+ await expect(page.getByText(row.terms)).toBeVisible()
+ const refund=page.getByRole('button',{name:'İade al',exact:true})
+ await expect(page.getByText(/1\/2/)).toBeVisible()
+ await expect(refund).toHaveCount(0)
+ await page.clock.fastForward(4000)
+ await expect(refund).toBeEnabled()
+ await expect(page.getByText(/1\/2/)).toHaveCount(0)
+ await page.clock.fastForward(15*86400000)
+ await page.clock.fastForward(15*86400000)
+ await expect(refund).toHaveCount(0)
+ await expect(page.getByText(/İade süresi doldu/)).toBeVisible()
+})

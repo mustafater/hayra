@@ -20,15 +20,17 @@
 
 [English demo video](docs/hayra-demo.mp4) · [Judge walkthrough and submission text](docs/full-orbit.md) · [MIT license](LICENSE)
 
-**EN** · HAYRA helps a donor check where a payment went. For conditional giving, a Soroban escrow lets the donor and administrator approve the same release terms. The evidence below covers a direct 1 XLM payment through a local HAYRA instance and a separate escrow deployment on Stellar Testnet. The public demo uses a separate database. The payment does not demonstrate an escrow release.
+**EN** · HAYRA helps a donor check where a payment went. For conditional giving, a Soroban escrow lets the donor and administrator approve the same release terms. Two separate Testnet transactions moved 1 XLM each. One went directly to the recipient. The other funded a Soroban escrow through an isolated local HAYRA instance. The public demo uses a separate database. The deposit proves funding only. Run the verifier below to check the current state.
 
-**TR** · Bağışçı ödemeyi zincir üzerinden takip edebilir. Koşullu bağışta yönetici ve bağışçı aynı ödeme koşullarını onaylar. Aşağıdaki 1 XLM doğrudan bağış yerel HAYRA uygulamasından Stellar Testnet’e gönderildi. Canlı demo ayrı veritabanı kullanır. Emanet sözleşmesinin kurulumu ayrı bir işlemdir. Emanet ödemesi bu gösterimde gerçekleştirilmedi.
+**TR** · Bağışçı ödemeyi zincir üzerinden takip edebilir. Koşullu bağışta yönetici ve bağışçı aynı ödeme koşullarını onaylar. Aşağıdaki 1 XLM doğrudan bağış yerel HAYRA uygulamasından Stellar Testnet’e gönderildi. Canlı demo ayrı veritabanı kullanır. Ayrı bir işlemle 1 test XLM emanete yatırıldı. Bu kayıt yalnızca yatırmayı kanıtlar. Güncel durumu aşağıdaki betikle kontrol edebilirsiniz.
 
 | Stellar Testnet · 30 December 2026 UTC | Explorer |
 |---|---|
 | Soroban escrow v2 | [`CBQXXF6LW4FPZ4TUSJDFOOLCMTVRCWAJVTJLRKUQMEO25VXAV52IJYZE`](https://stellar.expert/explorer/testnet/contract/CBQXXF6LW4FPZ4TUSJDFOOLCMTVRCWAJVTJLRKUQMEO25VXAV52IJYZE) |
 | Deploy · 14:41:42 | [`c6ed3f0b78a5c9b3907547a21d2394c0e36e6fc0866a958eafb11feebbacae78`](https://stellar.expert/explorer/testnet/tx/c6ed3f0b78a5c9b3907547a21d2394c0e36e6fc0866a958eafb11feebbacae78) |
 | General donation · 14:43:27 | [`e70a08aa3ffba60dceef20b678c1d2566d036c3064091ce6cf40cb52d3208455`](https://stellar.expert/explorer/testnet/tx/e70a08aa3ffba60dceef20b678c1d2566d036c3064091ce6cf40cb52d3208455) |
+| Escrow plan · 15:56:52 | [`1605c9499000b550b8ed8ef3b3dfe93d9f230289add5d8f01a86b247e85549ec`](https://stellar.expert/explorer/testnet/tx/1605c9499000b550b8ed8ef3b3dfe93d9f230289add5d8f01a86b247e85549ec) |
+| Escrow deposit · 15:56:57 | [`cc38c8f91aa9abdf8137205b0483f966404f66e7357460557ec432fedc71fd3b`](https://stellar.expert/explorer/testnet/tx/cc38c8f91aa9abdf8137205b0483f966404f66e7357460557ec432fedc71fd3b) |
 | Testnet recipient | [`GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU`](https://stellar.expert/explorer/testnet/account/GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU) |
 
 **Read-only verification / Salt okunur doğrulama** · Node.js 22
@@ -111,8 +113,8 @@ HAYRA, bir bağışın kampanya seçiminden ödeme doğrulamasına ve dağıtım
 | Durum | Sonuç |
 | --- | --- |
 | İlk 30 gün | Yönetici tamamlanma belgesini sunar. Bağışçı belgeyi inceleyip imzalarsa kurum ödeme alır. |
-| Sonraki 30 gün | Kuruma aktarılmamış bakiye için bağışçı imzayla iade alabilir. |
-| İade süresi doldu | Çekilmeyen bakiye önceden onaylanan aile hediyesi olarak dağıtılabilir. |
+| Sonraki 30 gün | İade otomatik değildir. Bağışçı emanette kalan bakiyeyi cüzdan imzasıyla geri alabilir. |
+| İade süresi doldu | Çekilmeyen bakiye ayrı bir işlemle önceden onaylanan aile hediyesi olarak dağıtılabilir. |
 | Vefat bildirimi | Yönetici belgeyle bildirim yapınca olağan ödeme akışı durur. Bağımsız doğrulayıcı güncel hak sahiplerini, belgeleri ve payları inceler. |
 | Doğrulama ve itiraz | Doğrulayıcının imzasıyla 14 günlük itiraz süresi başlar. İtiraz dağıtımı dondurur. Bildirim reddedilirse yalnızca bağışçı iade alabilir. |
 
@@ -181,8 +183,8 @@ At `/en/halal`, choose a campaign. Enter a name, relationship, Stellar address a
 | Stage | Outcome |
 | --- | --- |
 | First 30 days | The administrator submits evidence of completion. The donor reviews and signs it to release the funds to the charity. |
-| Following 30 days | The donor can sign a refund for funds still held in escrow. |
-| Refund window closed | Unclaimed funds become eligible for distribution as a previously authorized family gift. |
+| Following 30 days | Refunds require the donor’s wallet signature. No refund runs automatically. |
+| Refund window closed | A separate transaction can distribute unclaimed funds as a previously authorized family gift. |
 | Death reported | An administrator submits evidence and freezes the ordinary payment flow. An independent reviewer checks current beneficiaries, documents and shares. |
 | Verification and objections | The reviewer’s signature opens a 14-day objection period. A dispute freezes distribution. If the report is rejected, only the donor can claim a refund. |
 

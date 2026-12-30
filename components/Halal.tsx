@@ -311,11 +311,25 @@ function RecordView({
     [checked, confirm] = useState(false),
     [edit, toggle] = useState(false)
   const [people, set] = useState<Relative[]>(d.family)
-  const now = Date.now(),
-    held = d.state === 'held',
+  const [now, setNow] = useState(Date.now)
+  const held = d.state === 'held',
     owner = d.owner && !admin
   const due = Number(new Date(d.due || 0)),
     expires = Number(new Date(d.expires || 0))
+  useEffect(() => {
+    if (!held && d.state !== 'appeal') return
+    const refresh = () => setNow(Date.now())
+    const next = (held ? [due, expires] : [Date.parse(d.appeal || '')]).find(time => time > now)
+    if (!next) return
+    const timer = window.setTimeout(refresh, Math.min(next - Date.now(), 2_000_000_000))
+    window.addEventListener('focus', refresh)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [held, d.state, d.appeal, due, expires, now])
+  const label = (method: string) =>
+    t(d.dual && method === 'evidence' ? 'signProposal' : 'escrow_' + method)
   async function sign(method: string) {
     let data = ''
     if (['evidence', 'report_death'].includes(method)) {
@@ -341,7 +355,7 @@ function RecordView({
     if (
       !window.confirm(
         [
-          t('escrow_' + method),
+          label(method),
           d.amount + ' XLM',
           prepared.contract,
           ...(prepared.proposal || []),
@@ -360,7 +374,7 @@ function RecordView({
   function button(method: string, enabled = true) {
     return (
       <Button disabled={busy || !configured || !enabled} onClick={() => s.task(() => sign(method))}>
-        {t('escrow_' + method)}
+        {label(method)}
       </Button>
     )
   }
@@ -405,7 +419,10 @@ function RecordView({
         </p>
       )}
       {d.family.length > 0 && <Shares s={s} plan={d.family} />}
-      <p>{t('escrowTerms')}</p>
+      {d.terms && <details><summary>{t('acceptedTerms')}</summary><p>{d.terms}</p></details>}
+      {held && now >= due && (
+        <p role="status">{t(now < expires ? 'escrow_refundOpen' : 'giftReady')}</p>
+      )}
       {d.documents.map((doc) => (
         <button className="hash" key={doc.hash} onClick={() => s.task(() => download(doc.hash))}>
           {t('Belgeyi indir')} · {t('escrow_' + doc.action)}
@@ -429,7 +446,7 @@ function RecordView({
           {t('reviewTerms')}
         </label>
       )}
-      {d.dual && held && <p>{t('dualPayment')} · {d.proof?'1/2':'0/2'}</p>}
+      {d.dual && held && now < due && <p>{t('dualPayment')} · {d.proof?'1/2':'0/2'}</p>}
       <div className="actions">
         {owner && d.state === 'pending' && button('create_donation')}
         {owner &&

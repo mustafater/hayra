@@ -197,3 +197,37 @@ fn expired_or_unsigned_payment_cannot_release() {
         .is_err());
     assert_eq!(f.balance(to), 0);
 }
+
+#[test]
+fn release_before_deadline_closes_both_fallbacks() {
+    let f = Case::new();
+    let x = f.client();
+    let due = x.get_status(&f.id).unwrap().due;
+    f.env.ledger().set_timestamp(due - 1);
+    x.evidence(&f.id, &f.id, &f.c.charity, &300, &due);
+    assert_eq!(f.balance(&f.c.charity), 0);
+    x.confirm_completion(&f.id, &f.id, &f.c.charity, &300, &due);
+    f.env.ledger().set_timestamp(due);
+    assert!(x.try_refund(&f.id).is_err());
+    f.env.ledger().set_timestamp(due + 30 * DAY);
+    assert!(x.try_distribute(&f.id).is_err());
+    assert_eq!(f.balance(&f.c.charity), 300);
+    assert_eq!(f.balance(&f.donor), 0);
+    assert_eq!(f.balance(&f.son) + f.balance(&f.daughter), 0);
+}
+
+#[test]
+fn admin_proof_alone_preserves_refund_until_last_second() {
+    let f = Case::new();
+    let x = f.client();
+    let record = x.get_status(&f.id).unwrap();
+    x.evidence(&f.id, &f.id, &f.c.charity, &300, &record.due);
+    f.env.ledger().set_timestamp(record.expires - 1);
+    assert!(x.try_distribute(&f.id).is_err());
+    assert_eq!(f.balance(&f.donor), 0);
+    x.refund(&f.id);
+    f.env.ledger().set_timestamp(record.expires);
+    assert!(x.try_distribute(&f.id).is_err());
+    assert_eq!(f.balance(&f.donor), 300);
+    assert_eq!(f.balance(&f.c.charity), 0);
+}

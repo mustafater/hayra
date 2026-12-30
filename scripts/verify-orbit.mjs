@@ -1,6 +1,6 @@
 // Read-only verification of HAYRA's Stellar Hacks submission. No signing keys required.
 import assert from 'node:assert/strict'
-import { Asset, Contract, Horizon, Networks, TransactionBuilder, rpc, scValToNative } from '@stellar/stellar-sdk'
+import { Address, Asset, Contract, Horizon, Networks, TransactionBuilder, rpc, scValToNative } from '@stellar/stellar-sdk'
 import { matches } from '../lib/domain.mjs'
 
 const horizon = new Horizon.Server('https://horizon-testnet.stellar.org')
@@ -43,3 +43,42 @@ assert.deepEqual(scValToNative(simulation.result.retval), {
 console.log('Testnet escrow settings verified', contract.contractId())
 console.log('Deployment', deploy.created_at, deployment)
 console.log('Direct donation', tx.created_at, payment.amount, 'XLM', tx.hash)
+
+// The direct payment above and the escrow below have distinct transaction IDs.
+const escrowId = '550167b2616527ab5c61b9f25731ac960adedf742e4bdb1c68415e8c1e2f2da2'
+async function invocation(hash, method, signer) {
+  const record = await transaction(hash)
+  assert(record.successful && record.source_account === signer)
+  const envelope = TransactionBuilder.fromXDR(record.envelope_xdr, Networks.TESTNET)
+  assert.equal(envelope.hash().toString('hex'), hash)
+  assert.equal(envelope.operations.length, 1)
+  const [op] = envelope.operations
+  assert.equal(op.type, 'invokeHostFunction')
+  assert.equal(op.source ?? envelope.source, signer)
+  const call = op.func.invokeContract()
+  assert.equal(Address.fromScAddress(call.contractAddress()).toString(), contract.contractId())
+  assert.equal(call.functionName().toString(), method)
+  assert.equal(scValToNative(call.args()[0]).toString('hex'), escrowId)
+  console.log(method, record.created_at, hash)
+  return { args: call.args(), timestamp: BigInt(Date.parse(record.created_at) / 1000) }
+}
+const plan = await invocation('1605c9499000b550b8ed8ef3b3dfe93d9f230289add5d8f01a86b247e85549ec', 'create_donation', payment.wallet)
+const deposit = await invocation('cc38c8f91aa9abdf8137205b0483f966404f66e7357460557ec432fedc71fd3b', 'deposit', payment.wallet)
+const [, donor, amount, shares, consent] = plan.args.map(v => scValToNative(v))
+assert.equal(donor, payment.wallet)
+assert.equal(amount, 10_000_000n)
+assert.deepEqual(shares.map(([, value]) => value), [6_666_667n, 3_333_333n])
+assert.deepEqual(scValToNative(deposit.args[1]), consent)
+assert.equal(scValToNative(deposit.args[2]), amount)
+const query = new TransactionBuilder(account, { fee: '100', networkPassphrase: Networks.TESTNET })
+  .addOperation(contract.call('get_status', plan.args[0])).setTimeout(60).build()
+const response = await server.simulateTransaction(query)
+assert(rpc.Api.isSimulationSuccess(response) && response.result, 'Cannot read escrow')
+const state = scValToNative(response.result.retval)
+assert.equal(state.donor, donor)
+assert.equal(state.amount, amount)
+assert.deepEqual(state.plan, shares)
+assert.deepEqual(state.consent, consent)
+assert.equal(state.due, deposit.timestamp + 30n * 86400n)
+assert.equal(state.expires, state.due + 30n * 86400n)
+console.log('Escrow', escrowId, state.state, 'Evidence recorded:', Boolean(state.proof))
