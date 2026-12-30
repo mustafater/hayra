@@ -16,6 +16,28 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169e1)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ed)
 
+## Stellar Hacks · Full Orbit
+
+[English demo video](docs/hayra-demo.mp4) · [Judge walkthrough and submission text](docs/full-orbit.md) · [MIT license](LICENSE)
+
+**EN** · HAYRA helps a donor check where a payment went. For conditional giving, a Soroban escrow lets the donor and administrator approve the same release terms. The evidence below covers a direct 1 XLM payment through a local HAYRA instance and a separate escrow deployment on Stellar Testnet. The public demo uses a separate database. The payment does not demonstrate an escrow release.
+
+**TR** · Bağışçı ödemeyi zincir üzerinden takip edebilir. Koşullu bağışta yönetici ve bağışçı aynı ödeme koşullarını onaylar. Aşağıdaki 1 XLM doğrudan bağış yerel HAYRA uygulamasından Stellar Testnet’e gönderildi. Canlı demo ayrı veritabanı kullanır. Emanet sözleşmesinin kurulumu ayrı bir işlemdir. Emanet ödemesi bu gösterimde gerçekleştirilmedi.
+
+| Stellar Testnet · 30 December 2026 UTC | Explorer |
+|---|---|
+| Soroban escrow v2 | [`CBQXXF6LW4FPZ4TUSJDFOOLCMTVRCWAJVTJLRKUQMEO25VXAV52IJYZE`](https://stellar.expert/explorer/testnet/contract/CBQXXF6LW4FPZ4TUSJDFOOLCMTVRCWAJVTJLRKUQMEO25VXAV52IJYZE) |
+| Deploy · 14:41:42 | [`c6ed3f0b78a5c9b3907547a21d2394c0e36e6fc0866a958eafb11feebbacae78`](https://stellar.expert/explorer/testnet/tx/c6ed3f0b78a5c9b3907547a21d2394c0e36e6fc0866a958eafb11feebbacae78) |
+| General donation · 14:43:27 | [`e70a08aa3ffba60dceef20b678c1d2566d036c3064091ce6cf40cb52d3208455`](https://stellar.expert/explorer/testnet/tx/e70a08aa3ffba60dceef20b678c1d2566d036c3064091ce6cf40cb52d3208455) |
+| Testnet recipient | [`GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU`](https://stellar.expert/explorer/testnet/account/GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU) |
+
+**Read-only verification / Salt okunur doğrulama** · Node.js 22
+
+```sh
+npm ci
+node scripts/verify-orbit.mjs
+```
+
 ## Stellar Journey · Levels 4–6
 
 [Render + Neon kurulum rehberi / Deployment guide](docs/render.md)
@@ -32,8 +54,8 @@
 
 | Level | Yerel uygulama / Local implementation | Bekleyen kanıt / Pending evidence |
 |---|---|---|
-| 🟢 4 · 8+ commits | [XLM SAC calls](contracts/halal-donation/src/lib.rs), mobile layout, [CI/CD](.github/workflows/ci.yml) | Deployed v2 and XLM SAC addresses with confirmed transaction hash |
-| 🔵 5 · 10+ commits | [Google Form template](scripts/onboarding.gs), private XLSX export, [feedback workflow](docs/guide.md), MVP walkthrough | Demo recording, 5+ consenting real Testnet users and Explorer links, restricted workbook, feedback and improvement commit |
+| 🟢 4 · 8+ commits | [XLM SAC calls](contracts/halal-donation/src/lib.rs), mobile layout, [CI/CD](.github/workflows/ci.yml) | Confirmed cross-contract escrow payout hash |
+| 🔵 5 · 10+ commits | [Google Form template](scripts/onboarding.gs), private XLSX export, [feedback workflow](docs/guide.md), MVP walkthrough | 5+ consenting real Testnet users and Explorer links, restricted workbook, feedback and improvement commit |
 | ⚫ 6 · 30+ commits | [Metrics](docs/images/metrics.png), [monitoring](docs/images/monitoring.png), [event indexing](services/indexer.ts), [two approvals](contracts/halal-donation/src/test.rs) | 30+ verified active participants, live dashboards, security sign-off, community post and deployed feature proof |
 
 **TR** · Yönetici ve bağışçı aynı emanet kimliği, kanıt özeti, alıcı, tutar ve son tarihi iki ayrı işlemde onaylar. XLM sözleşmesi ödeme için çağrılır. Özel token veya likidite havuzu kullanılmaz. İndeksleyici, başarılı olayları kaldığı yerden alır. Yönetim panelinin yarışma bölümünde kanıtları ve izinli adresleri takip edin.
