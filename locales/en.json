@@ -553,5 +553,18 @@
   "invalidCertificate": "No valid payment found.",
   "checkUnavailable": "Verification unavailable. Please retry.",
   "certificateExplorer": "View on Stellar Explorer",
-  "verifyRetry": "Try again"
+  "verifyRetry": "Try again",
+  "dispatchCountry": "Campaign origin (optional)",
+  "mapOriginNote": "Routes connect the campaign origin and destination. Donor locations are not used.",
+  "mapPlus": "Zoom in",
+  "mapMinus": "Zoom out",
+  "mapReset": "Reset view",
+  "mapPause": "Pause motion",
+  "mapPlay": "Resume motion",
+  "mapLow": "Low",
+  "mapHigh": "High",
+  "mapPreview": "Preview a route",
+  "mapLive": "Back to donations",
+  "mapNew": "New donation",
+  "mapExample": "Example route · This preview is excluded from all donation records and totals."
 }

@@ -553,5 +553,18 @@
   "invalidCertificate": "No se encontró un pago válido.",
   "checkUnavailable": "Verificación no disponible. Vuelve a intentarlo.",
   "certificateExplorer": "Ver en Stellar Explorer",
-  "verifyRetry": "Reintentar"
+  "verifyRetry": "Reintentar",
+  "dispatchCountry": "País de origen de la campaña (opcional)",
+  "mapOriginNote": "Las rutas conectan el origen y el destino de la campaña. No se usa la ubicación del donante.",
+  "mapPlus": "Acercar",
+  "mapMinus": "Alejar",
+  "mapReset": "Restablecer vista",
+  "mapPause": "Pausar animación",
+  "mapPlay": "Reanudar animación",
+  "mapLow": "Menos",
+  "mapHigh": "Más",
+  "mapPreview": "Ver ruta de ejemplo",
+  "mapLive": "Volver a donaciones",
+  "mapNew": "Nueva donación",
+  "mapExample": "Ruta de ejemplo · La vista previa queda fuera de los registros y totales."
 }

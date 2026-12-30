@@ -553,5 +553,18 @@
   "invalidCertificate": "Geçerli bir ödeme kaydı bulunamadı.",
   "checkUnavailable": "Doğrulama şu anda yapılamıyor. Tekrar deneyin.",
   "certificateExplorer": "Stellar Explorer’da incele",
-  "verifyRetry": "Yeniden dene"
+  "verifyRetry": "Yeniden dene",
+  "dispatchCountry": "Kampanya çıkış ülkesi (isteğe bağlı)",
+  "mapOriginNote": "Rotalar kampanyanın çıkış ve hedef ülkesini gösterir. Bağışçının konumu kullanılmaz.",
+  "mapPlus": "Yakınlaştır",
+  "mapMinus": "Uzaklaştır",
+  "mapReset": "Dünya görünümüne dön",
+  "mapPause": "Hareketi durdur",
+  "mapPlay": "Hareketi başlat",
+  "mapLow": "Az",
+  "mapHigh": "Çok",
+  "mapPreview": "Örnek rotayı göster",
+  "mapLive": "Bağış haritasına dön",
+  "mapNew": "Yeni bağış",
+  "mapExample": "Örnek rota · Bu gösterim bağış kayıtlarına ve toplamlara dahil değildir."
 }

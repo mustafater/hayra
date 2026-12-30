@@ -7,6 +7,7 @@ datasource db {
 }
 model Campaign {
  country String?
+ dispatchCountry String?
  translations CampaignTranslation[]
  id String @id
  title String
@@ -18,6 +19,7 @@ model Campaign {
 }
 model Donation {
  country String?
+ dispatchCountry String?
  consentLocale String?
  memberId String?
  requests Disclosure[]
@@ -121,6 +123,7 @@ model CampaignTranslation {
 
 model Escrow {
  country String?
+ dispatchCountry String?
  id String @id
  owner String
  donor String

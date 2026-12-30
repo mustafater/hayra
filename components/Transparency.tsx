@@ -8,6 +8,10 @@ import { Footer } from './Footer'
 import {useSession,link,type Session} from './use-session'
 const WorldMap=dynamic(()=>import('./WorldMap'),{ssr:false})
 
+function Flag({code}:{code:string}){
+  return code?<img alt="" width="24" height="16" loading="lazy" src={'/api/flags/'+code}/>:null
+}
+
 export function Transparency(){
   const s=useSession()
   return <><Navbar {...s}/><main className="wrap blockSpace">
@@ -23,26 +27,45 @@ export function Report({s,compact=false}:{s:Session;compact?:boolean}){
   const [to,end]=useState('')
   const [period,group]=useState('day')
   const [selected,select]=useState<string|null>(null)
+  const [preview,demo]=useState(false)
+  const [fresh,highlight]=useState<string[]>([])
   const [report,update]=useState<Dashboard>()
   const [error,fail]=useState('')
   const query=new URLSearchParams({period,campaign,from,to}).toString()
   useEffect(()=>{
     const ctrl=new AbortController()
     let timer:ReturnType<typeof setTimeout>
-    update(undefined);fail('');select(null)
+    let previous:Map<string,number>|undefined
+    let clear:ReturnType<typeof setTimeout>
+    update(undefined);fail('');select(null);highlight([]);demo(false)
     async function reload(){
       try{
         const r=await fetch('/api/transparency?'+query,{signal:ctrl.signal,cache:'no-store'})
         if(!r.ok)throw Error(r.status===400?'invalidFilter':'reportUnavailable')
-        const data=await r.json()
-        if(!ctrl.signal.aborted){update(data);fail('')}
+        const data:Dashboard=await r.json()
+        if(ctrl.signal.aborted)return
+        const counts=new Map<string,number>()
+        for(const row of data.regions){
+          const code=row.country||''
+          counts.set(code,(counts.get(code)||0)+row.count)
+        }
+        if(previous){
+          const increased=Array.from(counts.keys()).filter(code=>counts.get(code)!>(previous!.get(code)??0))
+          if(increased.length){
+            highlight(increased)
+            clearTimeout(clear)
+            clear=setTimeout(()=>highlight([]),7500)
+          }
+        }
+        previous=counts
+        update(data);fail('')
       }catch(e){
         if(!ctrl.signal.aborted)fail(e instanceof Error&&e.message==='invalidFilter'?'invalidFilter':'reportUnavailable')
       }
       if(!ctrl.signal.aborted)timer=setTimeout(reload,30000)
     }
     void reload()
-    return ()=>{ctrl.abort();clearTimeout(timer)}
+    return ()=>{ctrl.abort();clearTimeout(timer);clearTimeout(clear)}
   },[query])
   const names=new Intl.DisplayNames(lang,{type:'region'})
   const amounts=new Intl.NumberFormat(lang,{maximumFractionDigits:7})
@@ -58,6 +81,11 @@ export function Report({s,compact=false}:{s:Session;compact?:boolean}){
   }
   const sorted=Array.from(countries).sort((a,b)=>b[1].amount-a[1].amount)
   const active=selected??sorted.find(([code])=>code)?.[0]??''
+  const routes=Array.from(new Set(report?.regions.flatMap(r=>
+    r.dispatchCountry&&r.country&&r.dispatchCountry!==r.country?[r.dispatchCountry+r.country]:[]
+  ))).map(pair=>({from:pair.slice(0,2),to:pair.slice(2)}))
+  const shown=preview?[{from:'TR',to:'SO'}]:routes
+  const previewValues=new Map([['SO',{amount:0,name:names.of('SO')!}]])
   const totals=report?.totals
   const peak=Math.max(0,...(report?.series||[]).map(p=>Number(p.amount)))
   return <div className="impact">
@@ -97,17 +125,28 @@ export function Report({s,compact=false}:{s:Session;compact?:boolean}){
       </div>}
       <div className="impactBox">
         <h3><Globe2 size={22}/>{t('mapTitle')}</h3>
-        <p>{t('mapNote')}</p>
+        <p>{t('mapNote')} {t('mapOriginNote')}</p>
+        <button className="previewSwitch" aria-pressed={preview} onClick={()=>demo(!preview)}>
+          {t(preview?'mapLive':'mapPreview')}
+        </button>
+        {!preview&&fresh.length>0&&<p className="mapNews" role="status">{t('mapNew')} · {fresh.map(code=>countries.get(code)?.name).join(', ')}</p>}
         <div className="impactMap">
-          <WorldMap values={countries} label={t('mapTitle')} active={active} select={select}/>
-          <div>
+          <WorldMap key={String(preview)} values={preview?previewValues:countries} label={t('mapTitle')}
+            routes={shown} fresh={preview?[]:fresh} active={preview?'SO':active} select={code=>{if(!preview)select(code)}} t={t}/>
+          <div className="mapInfo">
+            {preview?<p className="mapExample">{t('mapExample')}</p>:<>
             {sorted.length?<><div className="impactList">
               {sorted.map(([code,item])=><button key={code} onClick={()=>select(code)} aria-pressed={active===code}>
-                <span>{item.name} ({item.count})</span>{money(item.amount)}
+                <span><Flag code={code}/>{item.name} ({item.count})</span>{money(item.amount)}
               </button>)}
             </div>
             {report.regions.filter(r=>(r.country||'')===active).map(r=>
-              <p key={r.campaign}>{title(r.campaign)} · {r.count} × · {money(r.amount)}</p>)}</>:<p>{t('reportEmpty')}</p>}
+              <p key={r.campaign+(r.dispatchCountry||'')}>{title(r.campaign)} · {r.count} × · {money(r.amount)}</p>)}</>:<p>{t('reportEmpty')}</p>}
+            </>}
+            {shown.filter(r=>preview||r.to===active).map(({from,to})=>
+              <div key={from+to} className="mapRoute">
+                <Flag code={from}/>{names.of(from)} <span>{lang==='ar'?'←':'→'}</span> <Flag code={to}/>{names.of(to)}
+              </div>)}
           </div>
         </div>
       </div>

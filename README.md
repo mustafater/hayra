@@ -431,7 +431,14 @@ For existing databases, back up first and apply the additive country columns bef
 
 ```sh
 npx prisma db execute --schema prisma/schema.prisma --file prisma/transparency.sql
+npx prisma db execute --schema prisma/schema.prisma --file prisma/routes.sql
 npx prisma generate
 ```
 
 Map geometry uses [World Atlas](https://github.com/topojson/world-atlas) based on Natural Earth. Small territories omitted at this scale remain accessible in the country list. PDF text uses DejaVu Sans.
+
+**TR** · Yönetici kampanyada çıkış ve hedef ülkelerini isteğe bağlı seçebilir. Her yeni kayıt o anki seçimi saklar. İki farklı ülke seçildiğinde harita aralarında bir rota çizer. Bağışçının konumu alınmaz. Koyu yeşil daha yüksek toplamı, kısa süreli halka aynı filtrede kayıt sayısının arttığını gösterir. Türkiye–Somali örneği toplamlara katılmaz. Haritayı 8 kata kadar büyütebilir, sürükleyebilir ve hareketi durdurabilirsiniz.
+
+**EN** · Each new donation snapshots the campaign’s optional dispatch country and destination. Distinct endpoints produce a route without tracking donor location. Darker green indicates a larger total. A temporary ring marks a count increase under unchanged filters. The Türkiye–Somalia preview is excluded from totals. Zoom up to 8×, drag to pan or pause motion.
+
+[Approximate country centres](lib/centers.json) are adapted from [world-countries](https://github.com/mledoze/countries) by Mohammed Le Doze and contributors under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The derived database retains this licence and maps ISO codes to longitude and latitude. Flags use [country-flag-icons](https://github.com/catamphetamine/country-flag-icons) (MIT).

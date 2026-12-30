@@ -19,7 +19,8 @@ export async function campaigns(req:NextRequest,b:Record<string,any>,ctx:Context
  const price=b.proxy?Number(b.price):null
  if(b.proxy&&(!Number.isInteger(price)||Number(price)<1||Number(price)>100000))return fail('Geçersiz fiyat.')
  if(b.country!=null&&!isCountry(b.country))return fail('Kampanya bilgilerini kontrol edin.')
- const data={country:b.country,title:b.title.trim(),description:b.description.trim(),active:!!b.active,price,proxy:!!b.proxy,shares:!!b.proxy&&!!b.shares}
+ if(b.dispatchCountry!=null&&!isCountry(b.dispatchCountry))return fail('Kampanya bilgilerini kontrol edin.')
+ const data={country:b.country,dispatchCountry:b.dispatchCountry,title:b.title.trim(),description:b.description.trim(),active:!!b.active,price,proxy:!!b.proxy,shares:!!b.proxy&&!!b.shares}
  const translations=['en','es','ar'].map(locale=>{
  const x=b.translations?.find((v:any)=>v.locale===locale)
  return {locale,title:String(x?.title||'').trim(),description:String(x?.description||'').trim()}

@@ -553,5 +553,18 @@
   "invalidCertificate": "لم يتم العثور على دفعة صالحة.",
   "checkUnavailable": "التحقق غير متاح الآن. حاول مجددًا.",
   "certificateExplorer": "عرض في Stellar Explorer",
-  "verifyRetry": "إعادة المحاولة"
+  "verifyRetry": "إعادة المحاولة",
+  "dispatchCountry": "بلد انطلاق الحملة (اختياري)",
+  "mapOriginNote": "تربط المسارات بين بلد انطلاق الحملة ووجهتها. لا يُستخدم موقع المتبرع.",
+  "mapPlus": "تكبير",
+  "mapMinus": "تصغير",
+  "mapReset": "إعادة العرض",
+  "mapPause": "إيقاف الحركة",
+  "mapPlay": "تشغيل الحركة",
+  "mapLow": "أقل",
+  "mapHigh": "أكثر",
+  "mapPreview": "عرض مسار تجريبي",
+  "mapLive": "العودة إلى التبرعات",
+  "mapNew": "تبرع جديد",
+  "mapExample": "مسار تجريبي · لا يدخل هذا العرض ضمن سجلات التبرعات أو الإجماليات."
 }

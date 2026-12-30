@@ -3,7 +3,7 @@ import { db } from '../lib/accounts'
 export type Dashboard = {
   updated: string
   totals: {total:string; paid:string; held:string; refunded:string; family:string; donors:number; count:number}
-  regions: {country:string|null; campaign:string; amount:string; count:number}[]
+  regions: {dispatchCountry:string|null; country:string|null; campaign:string; amount:string; count:number}[]
   series: {day:string; amount:string}[]
   recent: {hash:string; amount:string; date:string; campaign:string}[]
 }
@@ -21,10 +21,10 @@ export async function transparency(params:URLSearchParams) {
   // Group by funding date (UTC). Each contribution has exactly one current disposition.
   const [result]=await db.$queryRaw<{report:Dashboard}[]>`
   WITH funds AS (
-    SELECT campaign,country,wallet,amount::numeric AS value,'paid' AS outcome,hash,created AS funded,created AS paid_at
+    SELECT campaign,country,"dispatchCountry",wallet,amount::numeric AS value,'paid' AS outcome,hash,created AS funded,created AS paid_at
     FROM "Donation" WHERE stage>=0
     UNION ALL
-    SELECT e.campaign,e.country,e.donor,e.amount::numeric,
+    SELECT e.campaign,e.country,e."dispatchCountry",e.donor,e.amount::numeric,
       CASE WHEN e.state='completed' THEN 'paid' WHEN e.state='refunded' THEN 'refunded'
            WHEN e.state IN ('inherited','gift') THEN 'family' ELSE 'held' END,
       release.hash,coalesce(deposit.created,e.created),release.created
@@ -40,7 +40,7 @@ export async function transparency(params:URLSearchParams) {
       AND (${from}::date IS NULL OR funded>=${from}::date)
       AND (${to}::date IS NULL OR funded<${to}::date+1)
   ), regions AS (
-    SELECT country,campaign,sum(value)::text AS amount,count(*) AS count FROM filtered GROUP BY country,campaign
+    SELECT country,"dispatchCountry",campaign,sum(value)::text AS amount,count(*) AS count FROM filtered GROUP BY country,"dispatchCountry",campaign
   ), series AS (
     SELECT date_trunc(${period},funded)::date AS day,sum(value)::text AS amount FROM filtered GROUP BY 1 ORDER BY 1
   ), recent AS (

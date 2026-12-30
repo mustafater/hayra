@@ -46,7 +46,7 @@ export async function donations(req:NextRequest,b:Record<string,any>,ctx:Context
  .addMemo(Memo.text(random().slice(0,22))).addOperation(Operation.payment({destination:recipient,asset:Asset.native(),amount:q.amount})).setTimeout(180).build()
  const hash=tx.hash().toString('hex')
  const id=random()
- await db.donation.create({data:{id,memberId:user.id,wallet,hash,recipient,...q,country:c.country,title:c.translations.find(x=>x.locale===b.lang)?.title||c.title,campaign:c.id,consent:c.proxy?t(b.lang,consent):null,consentLocale:c.proxy?b.lang:null,expires:new Date(Date.now()+180000)}})
+ await db.donation.create({data:{id,memberId:user.id,wallet,hash,recipient,...q,country:c.country,dispatchCountry:c.dispatchCountry,title:c.translations.find(x=>x.locale===b.lang)?.title||c.title,campaign:c.id,consent:c.proxy?t(b.lang,consent):null,consentLocale:c.proxy?b.lang:null,expires:new Date(Date.now()+180000)}})
  return json({id,xdr:tx.toXDR(),fee:Number(tx.fee)/1e7,recipient,amount:q.amount})
  }
  if(b.action==='submit' && recipient && recipient===process.env.ADMIN_WALLET)return fail('Yönetici ve bağış adresi aynı olamaz.',503)

@@ -22,6 +22,10 @@ return <><Navbar {...s}/><main className="portal"><div className="wrap">{warning
  <button className="line" onClick={()=>{pick('tr');setEdit({id:crypto.randomUUID(),title:'',description:'',price:null,active:true,shares:false,proxy:false})}}>{t("+ Kampanya ekle")}</button>
  {edit&&<form onSubmit={e=>{e.preventDefault();void task(async()=>{if(!edit.title.trim()||!edit.description.trim()){pick('tr');throw Error(t("Kampanya bilgilerini kontrol edin."))}await api('campaign',edit);await reload();setEdit(undefined)})}}>
  <div className="tabs">{languages.map(k=><button type="button" aria-pressed={k===language} key={k} onClick={()=>pick(k)}>{k.toUpperCase()}{k==='tr'?' *':''}</button>)}</div>
+ <label>{t('dispatchCountry')}<select value={edit.dispatchCountry||''} onChange={e=>setEdit({...edit,dispatchCountry:e.target.value||null})}>
+ <option value="">{t('noCountry')}</option>
+ {countryChoices(s.lang).map(([code,name])=><option key={code} value={code}>{name}</option>)}
+ </select></label>
  <label>{t('destination')}<select value={edit.country||''} onChange={e=>setEdit({...edit,country:e.target.value||null})}>
  <option value="">{t('noCountry')}</option>
  {countryChoices(s.lang).map(([code,name])=><option key={code} value={code}>{name}</option>)}

@@ -35,7 +35,7 @@ it.each(languages)('creates one PDF page and a readable %s QR code',async(lang)=
 it('counts each funded escrow once, excludes drafts and keeps personal data private',async()=>{
   if(!process.env.HAYRA_TEST_ADMIN_SECRET)throw Error('Isolated test runner required')
   const campaign=random().slice(0,20),wallet=random(),hash=digest(random())
-  const direct={id:random(),hash,amount:'1.0000001',stage:0,wallet,campaign,country:'TR',
+  const direct={id:random(),hash,amount:'1.0000001',stage:0,wallet,campaign,country:'TR',dispatchCountry:'ES',
     recipient:random(),name:'PRIVATE',expires:new Date(),count:1,title:'Test',memberId:random()}
   try{
     await db.donation.create({data:direct})
@@ -50,6 +50,7 @@ it('counts each funded escrow once, excludes drafts and keeps personal data priv
     const report=await transparency(new URLSearchParams({campaign,period:'month'}))
     expect(report?.totals).toEqual({total:'11.0000001',paid:'3.0000001',held:'4',refunded:'2',family:'2',donors:1,count:6})
     expect(report?.regions).toHaveLength(2)
+    expect(report?.regions.find(row=>row.country==='TR')?.dispatchCountry).toBe('ES')
     expect(report?.recent).toHaveLength(2)
     expect(JSON.stringify(report)).not.toContain(wallet)
     expect(JSON.stringify(report)).not.toContain('PRIVATE')
