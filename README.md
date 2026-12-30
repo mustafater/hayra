@@ -20,9 +20,9 @@
 
 [English demo video](docs/hayra-demo.mp4) · [Judge walkthrough and submission text](docs/full-orbit.md) · [MIT license](LICENSE)
 
-**EN** · HAYRA helps a donor check where a payment went. For conditional giving, a Soroban escrow lets the donor and administrator approve the same release terms. Two separate Testnet transactions moved 1 XLM each. One went directly to the recipient. The other funded a Soroban escrow through an isolated local HAYRA instance. The public demo uses a separate database. The deposit proves funding only. Run the verifier below to check the current state.
+**EN** · HAYRA helps a donor check where a payment went. For conditional giving, a Soroban escrow lets the donor and administrator approve the same release terms. The first donation sent 1 test XLM directly. For the second, the donor deposited 1 test XLM into escrow. The administrator replaced the initial proposal and the donor signed the latest one. The contract paid the demo charity once and recorded `completed`. Both donations used a local database separate from the public demo.
 
-**TR** · Bağışçı ödemeyi zincir üzerinden takip edebilir. Koşullu bağışta yönetici ve bağışçı aynı ödeme koşullarını onaylar. Aşağıdaki 1 XLM doğrudan bağış yerel HAYRA uygulamasından Stellar Testnet’e gönderildi. Canlı demo ayrı veritabanı kullanır. Ayrı bir işlemle 1 test XLM emanete yatırıldı. Bu kayıt yalnızca yatırmayı kanıtlar. Güncel durumu aşağıdaki betikle kontrol edebilirsiniz.
+**TR** · Bağışçı ödemeyi zincir üzerinden takip edebilir. Koşullu bağışta yönetici ve bağışçı aynı ödeme koşullarını onaylar. Aşağıdaki 1 XLM doğrudan bağış yerel HAYRA uygulamasından Stellar Testnet’e gönderildi. Canlı demo ayrı veritabanı kullanır. Ayrı bir işlemle 1 test XLM emanete yatırıldı. Yönetici ilk teklifi güncelledi. Bağışçı son teklifi imzalayınca sözleşme örnek kuruma tek seferde 1 test XLM aktardı ve durumu `completed` olarak kaydetti.
 
 | Stellar Testnet · 30 December 2026 UTC | Explorer |
 |---|---|
@@ -31,6 +31,8 @@
 | General donation · 14:43:27 | [`e70a08aa3ffba60dceef20b678c1d2566d036c3064091ce6cf40cb52d3208455`](https://stellar.expert/explorer/testnet/tx/e70a08aa3ffba60dceef20b678c1d2566d036c3064091ce6cf40cb52d3208455) |
 | Escrow plan · 15:56:52 | [`1605c9499000b550b8ed8ef3b3dfe93d9f230289add5d8f01a86b247e85549ec`](https://stellar.expert/explorer/testnet/tx/1605c9499000b550b8ed8ef3b3dfe93d9f230289add5d8f01a86b247e85549ec) |
 | Escrow deposit · 15:56:57 | [`cc38c8f91aa9abdf8137205b0483f966404f66e7357460557ec432fedc71fd3b`](https://stellar.expert/explorer/testnet/tx/cc38c8f91aa9abdf8137205b0483f966404f66e7357460557ec432fedc71fd3b) |
+| Admin approval · 17:03:37 | [`7f533a02537af50b95fac8faace286bbe1d9745f7129827f870b72827519d498`](https://stellar.expert/explorer/testnet/tx/7f533a02537af50b95fac8faace286bbe1d9745f7129827f870b72827519d498) |
+| Donor approval and release · 17:07:07 | [`78fe7c560484f7b9ff0d85570eff3bb806b0e1a85865cca8bdeb6be33ff09d09`](https://stellar.expert/explorer/testnet/tx/78fe7c560484f7b9ff0d85570eff3bb806b0e1a85865cca8bdeb6be33ff09d09) |
 | Testnet recipient | [`GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU`](https://stellar.expert/explorer/testnet/account/GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU) |
 
 **Read-only verification / Salt okunur doğrulama** · Node.js 22
@@ -56,9 +58,9 @@ node scripts/verify-orbit.mjs
 
 | Level | Yerel uygulama / Local implementation | Bekleyen kanıt / Pending evidence |
 |---|---|---|
-| 🟢 4 · 8+ commits | [XLM SAC calls](contracts/halal-donation/src/lib.rs), mobile layout, [CI/CD](.github/workflows/ci.yml) | Confirmed cross-contract escrow payout hash |
+| 🟢 4 · 8+ commits | [XLM SAC calls](contracts/halal-donation/src/lib.rs), [Testnet payout](https://stellar.expert/explorer/testnet/tx/78fe7c560484f7b9ff0d85570eff3bb806b0e1a85865cca8bdeb6be33ff09d09), mobile layout, [CI/CD](.github/workflows/ci.yml) | — |
 | 🔵 5 · 10+ commits | [Google Form template](scripts/onboarding.gs), private XLSX export, [feedback workflow](docs/guide.md), MVP walkthrough | 5+ consenting real Testnet users and Explorer links, restricted workbook, feedback and improvement commit |
-| ⚫ 6 · 30+ commits | [Metrics](docs/images/metrics.png), [monitoring](docs/images/monitoring.png), [event indexing](services/indexer.ts), [two approvals](contracts/halal-donation/src/test.rs) | 30+ verified active participants, live dashboards, security sign-off, community post and deployed feature proof |
+| ⚫ 6 · 30+ commits | [Metrics](docs/images/metrics.png), [monitoring](docs/images/monitoring.png), [event indexing](services/indexer.ts), [two approvals](contracts/halal-donation/src/test.rs) | 30+ verified active participants, live dashboards, security sign-off and community post |
 
 **TR** · Yönetici ve bağışçı aynı emanet kimliği, kanıt özeti, alıcı, tutar ve son tarihi iki ayrı işlemde onaylar. XLM sözleşmesi ödeme için çağrılır. Özel token veya likidite havuzu kullanılmaz. İndeksleyici, başarılı olayları kaldığı yerden alır. Yönetim panelinin yarışma bölümünde kanıtları ve izinli adresleri takip edin.
 

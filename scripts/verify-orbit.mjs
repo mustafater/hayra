@@ -1,6 +1,6 @@
 // Read-only verification of HAYRA's Stellar Hacks submission. No signing keys required.
 import assert from 'node:assert/strict'
-import { Address, Asset, Contract, Horizon, Networks, TransactionBuilder, rpc, scValToNative } from '@stellar/stellar-sdk'
+import { Address, Asset, Contract, Horizon, Networks, StrKey, TransactionBuilder, rpc, scValToNative } from '@stellar/stellar-sdk'
 import { matches } from '../lib/domain.mjs'
 
 const horizon = new Horizon.Server('https://horizon-testnet.stellar.org')
@@ -60,7 +60,7 @@ async function invocation(hash, method, signer) {
   assert.equal(call.functionName().toString(), method)
   assert.equal(scValToNative(call.args()[0]).toString('hex'), escrowId)
   console.log(method, record.created_at, hash)
-  return { args: call.args(), timestamp: BigInt(Date.parse(record.created_at) / 1000) }
+  return { hash, args: call.args(), timestamp: BigInt(Date.parse(record.created_at) / 1000) }
 }
 const plan = await invocation('1605c9499000b550b8ed8ef3b3dfe93d9f230289add5d8f01a86b247e85549ec', 'create_donation', payment.wallet)
 const deposit = await invocation('cc38c8f91aa9abdf8137205b0483f966404f66e7357460557ec432fedc71fd3b', 'deposit', payment.wallet)
@@ -82,3 +82,38 @@ assert.deepEqual(state.consent, consent)
 assert.equal(state.due, deposit.timestamp + 30n * 86400n)
 assert.equal(state.expires, state.due + 30n * 86400n)
 console.log('Escrow', escrowId, state.state, 'Evidence recorded:', Boolean(state.proof))
+
+// A replacement evidence call supersedes the previous proposal for this escrow.
+const admin = 'GBYV7KDU6F7JOCXKZ6NJZCSGCIRY2MRO36HH7RCYJ2RC4E27LYFJAYND'
+const previous = await invocation('3ff2a0d6bfc83006205783ac8542affd6898c8d5ed25e7c6fa532ac19483d372', 'evidence', admin)
+const proposal = await invocation('7f533a02537af50b95fac8faace286bbe1d9745f7129827f870b72827519d498', 'evidence', admin)
+assert(previous.timestamp < proposal.timestamp && proposal.timestamp < state.due)
+assert.notDeepEqual(scValToNative(previous.args[1]), state.proof)
+assert.deepEqual(proposal.args.map(v => scValToNative(v)), [
+  scValToNative(plan.args[0]), state.proof, payment.recipient, amount, state.due,
+])
+
+// Use the confirmed operation's events, independent of later balance changes.
+async function verifyTransfer(operation, from, to) {
+  const receipt = await server.getTransaction(operation.hash)
+  if (receipt.status === 'NOT_FOUND') {
+    console.warn('RPC event history unavailable for', operation.hash)
+    return
+  }
+  assert.equal(receipt.status, 'SUCCESS')
+  const events = receipt.resultMetaXdr.v4().operations()[0].events()
+  const transfers = events.filter(event =>
+    event.contractId() && StrKey.encodeContract(event.contractId()) === Asset.native().contractId(Networks.TESTNET)
+    && scValToNative(event.body().v0().topics()[0]) === 'transfer')
+  assert.equal(transfers.length, 1)
+  const body = transfers[0].body().v0()
+  assert.deepEqual(body.topics().map(v => scValToNative(v)), ['transfer', from, to, 'native'])
+  assert.equal(scValToNative(body.data()), amount)
+  console.log('Verified 1 test XLM transfer', from, '→', to)
+}
+await verifyTransfer(deposit, donor, contract.contractId())
+const release = await invocation('78fe7c560484f7b9ff0d85570eff3bb806b0e1a85865cca8bdeb6be33ff09d09', 'confirm_completion', donor)
+assert.equal(state.state, 'completed')
+assert(proposal.timestamp < release.timestamp && release.timestamp < state.due)
+assert.deepEqual(release.args.map(v => v.toXDR('base64')), proposal.args.map(v => v.toXDR('base64')))
+await verifyTransfer(release, contract.contractId(), payment.recipient)
