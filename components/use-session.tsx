@@ -5,7 +5,7 @@ import {useLanguage} from '@/components/use-language'
 import {consent} from '@/lib/domain.mjs'
 import {translate, type Lang} from '@/lib/i18n'
 import {paths, reads} from '@/lib/endpoints'
-export type Campaign={translations?:{locale:string,title:string,description:string}[],id:string,title:string,description:string,price:number|null,proxy:boolean,active:boolean,shares:boolean}
+export type Campaign={country?:string|null,translations?:{locale:string,title:string,description:string}[],id:string,title:string,description:string,price:number|null,proxy:boolean,active:boolean,shares:boolean}
 type Member={id:string,name:string,email:string,suspended:boolean,created:string,wallets:{address:string}[]}
 type RequestRow={id:string,memberId:string,donationId:string,state:string,created:string}
 export type Row={memberId:string|null,wallet:string,state?:string,locked?:boolean,legacy?:boolean,id:string,title:string,amount:string,hash:string,stage:number,created:string,name:string|null,count:number,consent:string|null,expires:string,history:{date:string,stage:number}[]}

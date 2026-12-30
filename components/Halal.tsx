@@ -1,4 +1,5 @@
 'use client'
+import { CertificateLinks } from './Certificate'
 import { useEffect, useState } from 'react'
 import { Navbar } from './Navbar'
 import { AdminMenu } from './AdminMenu'
@@ -312,6 +313,7 @@ function RecordView({
     [edit, toggle] = useState(false)
   const [people, set] = useState<Relative[]>(d.family)
   const [now, setNow] = useState(Date.now)
+  const release = d.history.find(h => h.action === 'confirm_completion' && h.status === 'SUCCESS')
   const held = d.state === 'held',
     owner = d.owner && !admin
   const due = Number(new Date(d.due || 0)),
@@ -403,6 +405,7 @@ function RecordView({
         {s.home.campaigns.find((c) => c.id === d.campaign)?.title || d.title} · {d.amount} XLM
       </h3>
       <bdi>{d.donor}</bdi>
+      {owner && d.state === 'completed' && release && <CertificateLinks hash={release.hash} s={s}/>}
       {d.proxy && (
         <p>
           {d.name} · {d.count} · {d.proxy}

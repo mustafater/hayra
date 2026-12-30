@@ -410,3 +410,28 @@ docker compose exec -e LIVE_TESTNET=1 web npm run e2e
 | Geciken ödeme / Delayed payment | Bağışlarım veya Helal Bağış ekranından işlemi sorgulayın. | Check the existing transaction under My donations or Halal donation. |
 
 [↑ Türkçe](#tr) · [↑ English](#en)
+
+## Şeffaflık ve QR sertifikaları / Transparency and QR certificates
+
+**TR** · `/tr/transparency` her 30 saniyede uygulamadaki son kayıtları okur. UTC tarih filtresi bağışın oluşturulduğu veya emanete yatırıldığı dönemi seçer. Her bağış tek bir güncel durumla sayılır. Yönetici kampanya ekranında isteğe bağlı hedef ülkeyi belirler. Geçmiş kayıtlara geriye dönük ülke atanmaz. Harita kampanyanın hedefini gösterir. Teslimatı kanıtlamaz.
+
+Bağışlarım veya Helal Bağış ekranında doğrulanmış ödeme için PDF indirilebilir. QR kod, ödeme işleminin Testnet kaydını kontrol eder. Belge resmî makbuz değildir. Yerel bir adres içeren QR kod yalnızca o adrese erişebilen cihazda çalışır.
+
+**EN** · `/en/transparency` refreshes application records every 30 seconds. UTC filters select the funding period. Totals count a contribution once under its current outcome. Admins can set a target country when editing a campaign. Each new record snapshots the target. Older records retain an unknown destination. Map data describes campaign intent. It cannot verify delivery.
+
+The donor can download a PDF from account history or a completed escrow. The QR opens a public Testnet payment check using the transaction hash. This document is for demonstration only. A local QR requires access to the configured local origin. Testnet resets or Horizon outages can make verification unavailable.
+
+| Endpoint | Access |
+| --- | --- |
+| `GET /api/transparency?period=day&from=2026-01-01&to=2026-12-31&campaign=genel` | Public aggregates. Optional day, week or month grouping and inclusive UTC date filters |
+| `GET /api/certificates/{paymentHash}?lang=en` | Public payment verification |
+| `GET /api/certificates/{paymentHash}/pdf?lang=en` | Authenticated donor |
+
+For existing databases, back up first and apply the additive country columns before starting the updated application. Mevcut veritabanında önce yedek alın, ardından yeni sürümü başlatmadan önce ülke sütunlarını ekleyin.
+
+```sh
+npx prisma db execute --schema prisma/schema.prisma --file prisma/transparency.sql
+npx prisma generate
+```
+
+Map geometry uses [World Atlas](https://github.com/topojson/world-atlas) based on Natural Earth. Small territories omitted at this scale remain accessible in the country list. PDF text uses DejaVu Sans.

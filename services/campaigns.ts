@@ -1,3 +1,4 @@
+import {isCountry} from '../lib/countries'
 import {db, json, fail, context} from '../lib/accounts'
 import {NextRequest} from 'next/server'
 
@@ -17,7 +18,8 @@ export async function campaigns(req:NextRequest,b:Record<string,any>,ctx:Context
  if(typeof b.id!=='string'||!/^[a-z0-9-]{1,40}$/.test(b.id)||!b.title?.trim()||b.title.length>70||!b.description?.trim()||b.description.length>250)return fail('Kampanya bilgilerini kontrol edin.')
  const price=b.proxy?Number(b.price):null
  if(b.proxy&&(!Number.isInteger(price)||Number(price)<1||Number(price)>100000))return fail('Geçersiz fiyat.')
- const data={title:b.title.trim(),description:b.description.trim(),active:!!b.active,price,proxy:!!b.proxy,shares:!!b.proxy&&!!b.shares}
+ if(b.country!=null&&!isCountry(b.country))return fail('Kampanya bilgilerini kontrol edin.')
+ const data={country:b.country,title:b.title.trim(),description:b.description.trim(),active:!!b.active,price,proxy:!!b.proxy,shares:!!b.proxy&&!!b.shares}
  const translations=['en','es','ar'].map(locale=>{
  const x=b.translations?.find((v:any)=>v.locale===locale)
  return {locale,title:String(x?.title||'').trim(),description:String(x?.description||'').trim()}

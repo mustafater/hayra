@@ -6,6 +6,7 @@ datasource db {
  url = env("DATABASE_URL")
 }
 model Campaign {
+ country String?
  translations CampaignTranslation[]
  id String @id
  title String
@@ -16,6 +17,7 @@ model Campaign {
  price Int?
 }
 model Donation {
+ country String?
  consentLocale String?
  memberId String?
  requests Disclosure[]
@@ -118,6 +120,7 @@ model CampaignTranslation {
 }
 
 model Escrow {
+ country String?
  id String @id
  owner String
  donor String

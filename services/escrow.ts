@@ -112,6 +112,7 @@ async function saveDraft(ctx: Session, b: Input) {
       id,
       donor,
       campaign: campaign.id,
+      country: campaign.country,
       amount: q.amount,
       owner: user.id,
       contract: contractId(),

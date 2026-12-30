@@ -1,4 +1,5 @@
 'use client'
+import {countryChoices} from '@/lib/countries'
 import {useState} from 'react'
 import {Button} from '@/components/ui/button'
 import {locale, languages} from '@/lib/i18n'
@@ -21,6 +22,10 @@ return <><Navbar {...s}/><main className="portal"><div className="wrap">{warning
  <button className="line" onClick={()=>{pick('tr');setEdit({id:crypto.randomUUID(),title:'',description:'',price:null,active:true,shares:false,proxy:false})}}>{t("+ Kampanya ekle")}</button>
  {edit&&<form onSubmit={e=>{e.preventDefault();void task(async()=>{if(!edit.title.trim()||!edit.description.trim()){pick('tr');throw Error(t("Kampanya bilgilerini kontrol edin."))}await api('campaign',edit);await reload();setEdit(undefined)})}}>
  <div className="tabs">{languages.map(k=><button type="button" aria-pressed={k===language} key={k} onClick={()=>pick(k)}>{k.toUpperCase()}{k==='tr'?' *':''}</button>)}</div>
+ <label>{t('destination')}<select value={edit.country||''} onChange={e=>setEdit({...edit,country:e.target.value||null})}>
+ <option value="">{t('noCountry')}</option>
+ {countryChoices(s.lang).map(([code,name])=><option key={code} value={code}>{name}</option>)}
+ </select></label>
  <label>{t("Başlık")}<input dir={language==='ar'?'rtl':'ltr'} maxLength={70} required={language==='tr'} value={language==='tr'?edit.title:tr?.title||''} onChange={e=>update('title',e.target.value)}/></label>
  <label>{t("Açıklama")}<input dir={language==='ar'?'rtl':'ltr'} maxLength={250} required={language==='tr'} value={language==='tr'?edit.description:tr?.description||''} onChange={e=>update('description',e.target.value)}/></label>
  {(['active','proxy','shares'] as const).map((k,i)=><label key={k}><input type="checkbox" checked={edit[k]} onChange={e=>setEdit({...edit,[k]:e.target.checked})}/>{[t("Aktif"),t("Vekâletli kurban"),t("Hisseli")][i]}</label>)}

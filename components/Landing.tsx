@@ -3,7 +3,8 @@ import {Footer} from './Footer'
 import {motion} from 'motion/react'
 import {ArrowRight, ShieldCheck, ChevronDown} from 'lucide-react'
 import {Button} from '@/components/ui/button'
-import {useSession, link} from '@/components/use-session'
+import {Report} from './Transparency'
+import {useSession} from '@/components/use-session'
 import type {ReactNode} from 'react'
 import {Navbar} from '@/components/Navbar'
 import {CampaignList} from './CampaignList'
@@ -47,8 +48,7 @@ const s=useSession()
  <div className="wrap blockSpace"><h2>{t("Nasıl çalışır?")}</h2><div className="cards">{[t("Bir kampanya seçin"),t("Cüzdanınızla imzalayın"),t("İyiliği takip edin")].map((s,i)=><article key={s}><small>0{i+1}</small><h3>{s}</h3><p>{[t("Üye girişi yapıp tutarı belirleyin. Kurban için adınızı girip vekâleti onaylayın."),t("Testnet hesabınızla oturum açın. Alıcıyı, tutarı ve ücreti kontrol ederek ödemeyi imzalayın."),t("Bağışlarım bölümünden işlem kaydınızı ve kurbanınızın dağıtım durumunu inceleyin.")][i]}</p></article>)}</div></div></section>
  <section id="seffaf" className="landingArtSection">
  <SideArtwork left="/gun-dogumu.webp" right="/huzur.webp"/>
- <div className="wrap blockSpace"><small>STELLAR TESTNET</small><h2>{t("Şeffaflık")}</h2><p>{t("Doğrulanan")} {home.size} {t("işlem ·")} {Number(home.total).toLocaleString(lang,{maximumFractionDigits:7})} {t("test XLM")}</p>
- {home.recent.map(r=><div className="line" key={r.hash}>{date(r.created)} <strong>{Number(r.amount)} XLM</strong>{link(r.hash)}</div>)}
+ <div className="wrap blockSpace"><small>STELLAR TESTNET</small><h2>{t("Şeffaflık")}</h2><Report s={s} compact/>
  <details><summary>{t("HAYRA hakkında")}</summary>{t("HAYRA, tek kurumlu bağış süreçlerini Stellar Testnet üzerinde denemek için hazırlanmıştır. Bu sitede gerçek bağış, kesim veya dağıtım yapılmaz.")}</details>
  <details><summary>{t("Hangi cüzdanı kullanabilirim?")}</summary>{t("Freighter’da Testnet seçin ve test XLM alın.")} {process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?t("WalletConnect üzerinden Stellar Testnet destekli bir cüzdan da kullanabilirsiniz."):t("WalletConnect bu kurulumda etkin değil.")} {t("Gizli anahtarınızı asla paylaşmayın.")}</details>
  <details><summary>{t("Hangi bilgiler herkese açık?")}</summary>{t("Stellar adresleri ve tutarlar ağda görünür. İsim ve vekâlet sunucuda saklanır. Deneme için örnek isim kullanın.")}</details>
