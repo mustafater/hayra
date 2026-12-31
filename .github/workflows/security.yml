@@ -22,15 +22,34 @@ jobs:
           node-version: 22
       - if: matrix.ecosystem == 'npm'
         run: npm audit --audit-level=high --json > npm-audit.json
-      - if: matrix.ecosystem == 'rust'
+      - name: Build contract and record WASM dependencies
+        id: wasm
+        if: matrix.ecosystem == 'rust'
+        working-directory: contracts/halal-donation
         run: |
-          cargo install cargo-audit --locked
-          cargo audit --file contracts/halal-donation/Cargo.lock --json > rust-audit.json
+          rustup target add wasm32v1-none
+          cargo build --release --locked --target wasm32v1-none --message-format=json > ../../wasm-build.jsonl
+          cargo tree --locked --target wasm32v1-none --edges normal --prefix none > ../../wasm-tree.txt
+      - name: Install Cargo Audit
+        id: auditor
+        if: ${{ !cancelled() && matrix.ecosystem == 'rust' }}
+        run: cargo install cargo-audit --locked
+      - name: Audit the full Rust lockfile
+        if: ${{ !cancelled() && steps.auditor.outcome == 'success' }}
+        run: cargo audit --file contracts/halal-donation/Cargo.lock --json > rust-audit.json
+      - name: Explain Rust findings and WASM build scope
+        if: ${{ !cancelled() && matrix.ecosystem == 'rust' }}
+        run: python3 scripts/rust-audit-summary.py "${{ steps.wasm.outcome }}" | tee rust-summary.md >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ${{ matrix.ecosystem }}-audit
-          path: '*-audit.json'
+          path: |
+            ${{ matrix.ecosystem }}-audit.json
+            wasm-tree.txt
+            wasm-build.jsonl
+            rust-summary.md
   secrets:
     runs-on: ubuntu-24.04
     steps:
