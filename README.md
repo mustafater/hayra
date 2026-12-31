@@ -63,7 +63,7 @@ HAYRA, bir bağışın kampanya seçiminden ödeme doğrulamasına ve dağıtım
 
 **Yönetim.** Yönetici `/tr/admin/login` adresinde yetkili cüzdanıyla imza verir. Bu ayrı oturum üyelik veya e-posta kodu gerektirmez. Panelde kampanya oluşturma, fiyat ve çeviri düzenleme, yayını açma veya kapatma, üye arama, hesap askıya alma, bağış takibi, erişim taleplerini inceleme ve posta ayarları bulunur. Proje durumu ekranında teknik kontrolleri ve güvenlik incelemesinin ilerlemesini izleyebilirsiniz.
 
-**Diller ve görünüm.** `/tr`, `/en`, `/es` ve `/ar` desteklenir. Menüdeki dil değişimi sayfayı yenilemeden uygulanır ve tercih cihazda, oturum açıksa hesapta saklanır. Dil içeren bir bağlantıyı açmak kayıtlı tercihi değiştirmez. Eksik kampanya çevirilerinde Türkçe kullanılır. Arapça sağdan sola gösterilir. Mobil menü ve açık, koyu veya sistem teması seçilebilir.
+**Diller ve görünüm.** `/tr`, `/en`, `/es` ve `/ar` desteklenir. Menüdeki dil değişimi sayfayı yenilemeden uygulanır ve tercih cihazda, oturum açıksa hesapta saklanır. Dil içeren bir bağlantıyı açmak kayıtlı tercihi değiştirmez. Eksik kampanya çevirilerinde Türkçe kullanılır. Arapça sağdan sola gösterilir. Mobil menü ve açık, koyu veya sistem teması seçilebilir. Kampanya servisine ulaşılamadığında da temayı değiştirebilirsiniz. Oturum yüklenemezse tarayıcı izin verdiği sürece tercih bu cihazda saklanır.
 
 <a id="tr-escrow"></a>
 
@@ -90,6 +90,8 @@ Bağımsız doğrulayıcı tanımlı cüzdanıyla üye girişi yaparak `/tr/hala
 [Simülatörü aç](https://hayra.onrender.com/tr/simulator) · [Emanet ve ödeme rehberi](docs/demo.md)
 
 ![Örnek aileye 300 test XLM dağıtımını gösteren emanet simülatörü](docs/images/escrow-simulator-tr.png)
+
+**Yeni aile bireyi ekle** düğmesine basın. Yeni satırda **Yakınlık seçiniz** alanındaki oku kullanarak aile bireyini seçin. Seçim yapana veya boş satırı kaldırana kadar paylar ve sonraki adım beklemede kalır.
 
 Yerel uygulamada `/tr/simulator` sayfasını açın. Örnek aileyi ve tutarı değiştirip çift onaylı ödemeyi, iadeyi, süre sonunda dağıtımı veya vefat incelemesini adım adım izleyin. Örneğin 300 XLM için bir oğul ve bir kız seçtiğinizde örnek dağıtım 200 ve 100 XLM olur. Simülatör kayıt açmaz ve işlem imzalamaz. Süre dolunca ilgili işlem yapılabilir hale gelir. Uzman incelemesi gerektiren aileler için tahmin gösterilmez.
 
@@ -143,7 +145,7 @@ HAYRA demonstrates a donation journey on Stellar Testnet, from choosing a campai
 
 **Administration.** At `/en/admin/login`, the administrator signs with the authorized wallet. This independent session requires no member account or email code. Administrators can create campaigns, edit prices and translations, toggle visibility, search and suspend members, track donations, review access requests and configure email. Project status tracks technical checks and security review progress.
 
-**Languages and display.** Routes support `/tr`, `/en`, `/es` and `/ar`. Switching languages updates the page without a reload and saves the choice on the device and in the signed-in account. Opening a localized link leaves the saved preference intact. Missing campaign translations fall back to Turkish. Arabic uses right-to-left layout. A mobile menu and light, dark and system themes are available.
+**Languages and display.** Routes support `/tr`, `/en`, `/es` and `/ar`. Switching languages updates the page without a reload and saves the choice on the device and in the signed-in account. Opening a localized link leaves the saved preference intact. Missing campaign translations fall back to Turkish. Arabic uses right-to-left layout. A mobile menu and light, dark and system themes are available. You can still switch themes if the campaign service is unavailable. If the session cannot load, your browser saves the choice on this device when storage is allowed.
 
 <a id="en-escrow"></a>
 
@@ -168,6 +170,8 @@ The independent reviewer signs in as a member with the configured wallet and use
 ### Wallet-free walkthrough and reminders
 
 [Open the simulator](https://hayra.onrender.com/en/simulator) · [Screenshot](docs/images/escrow-simulator-tr.png) · [Walkthrough](docs/demo.md)
+
+Select **Add family member**, then use the arrow in **Select relationship** to choose a relative. The simulator pauses the calculation and the next step until you choose a relationship or remove the empty row.
 
 Open `/en/simulator` locally. Change the sample family and amount, then step through dual approval, a refund, distribution after expiry or a death review. A sample 300 XLM split between one son and one daughter gives 200 and 100 XLM. The simulator saves no plan and signs no transactions. Deadlines unlock actions. Cases requiring expert review have no estimated split.
 
@@ -406,25 +410,28 @@ npx prisma generate
 
 ### Testler / Tests
 
+<!-- ci-results:start -->
 | Test grubu / Suite | Önceki / Previous | Son doğrulama / Latest verified |
 |---|---:|---:|
 | Vitest · API, services, PostgreSQL | 58 | 71 |
-| Playwright · local | 47 | 47 |
-| Playwright · Stellar Testnet | 1 | 1 |
+| Playwright · local | 47 | 48 |
 | Rust · Soroban | 14 | 14 |
-| **Toplam / Total** | **120** | **133** |
+| **CI toplamı / CI subtotal** | **119** | **133** |
+| Playwright · Stellar Testnet (ayrı / separate) | 1 | 1 |
+| **Toplam / Total** | **120** | **134** |
 
-**TR** — Son yerel çalıştırmada 71 Vitest, 47 Playwright ve 14 Rust testi geçti. Tablo her grubun son başarılı sonucunu birleştirir. Gerçek transfer ayrı bir çalıştırmada doğrulandı. Yeni testler ağ zaman aşımından sonra ödeme kontrolünü, sertifika erişimini, aile bilgilerinin gizliliğini ve hatırlatma tekrarlarını kapsar.
-
-**EN** — The local run passed 71 Vitest, 47 Playwright and 14 Rust tests. The table combines the latest passing results for each suite, including a separate Testnet run. New cases cover payment reconciliation after a timeout, private certificate access, family data privacy and reminder retries.
-
-| V8 · Yerel ölçüm / Local snapshot | Kapsam / Coverage |
+| V8 · CI | Kapsam / Coverage |
 |---|---:|
 | Satırlar / Lines | **90.50%** (1,210 / 1,337) |
 | Fonksiyonlar / Functions | 93.79% |
 | Karar dalları / Branches | 76.67% |
+<!-- ci-results:end -->
 
-Vitest 5.1.2 ile satır kapsamı %90,50 ölçüldü. Vitest 3 farklı sayıda satır ölçtüğü için oranlar doğrudan karşılaştırılamaz. [Vitest yapılandırması](vitest.config.mts) `npm run coverage` için %90 alt sınır uygular. Vitest 5.1.2 counts a different set of executable lines than Vitest 3. Compare results using the same runner version. The coverage command fails below 90% line coverage.
+**TR** — [GitHub Actions](https://github.com/mustafater/hayra/actions/workflows/ci.yml) aile bireyi seçimini dört dilde ve kampanya servisi çalışmadığında tema değişimini test eder. Toplama ayrıca daha önce doğrulanmış [1 XLM Testnet transferi](#testnet) dahildir. CI bu transferi atlar.
+
+**EN** — [GitHub Actions](https://github.com/mustafater/hayra/actions/workflows/ci.yml) tests family selection in four languages and theme switching during a campaign service outage. The combined total includes a previously verified [1 XLM Testnet transfer](#testnet). CI skips that transfer.
+
+[Vitest yapılandırması / Vitest configuration](vitest.config.mts) · En düşük satır kapsamı / Minimum line coverage **90%**. Vitest 3 ve 5 farklı satır kümelerini ölçer. Compare results using the same Vitest version.
 
 #### Güvenlik taramaları / Security scans
 
@@ -441,9 +448,9 @@ Vitest 5.1.2 ile satır kapsamı %90,50 ölçüldü. Vitest 3 farklı sayıda sa
 
 #### Çalıştırma / Running tests
 
-**TR** — Yalıtılmış test ortamında `npm run coverage` komutu `lib`, `services` ve `app/api` için V8 kapsamını ölçer. Rozet son yerel ölçümdür. Arayüz ve Rust testleri kapsam oranına dahil değildir. CI raporunda `coverage/index.html` ve `lines.svg` bulunur. Ayrı [güvenlik iş akışı](.github/workflows/security.yml) npm, Cargo ve Git geçmişini tarar.
+**TR** — Yalıtılmış test ortamında `npm run coverage` komutu `lib`, `services` ve `app/api` için V8 kapsamını ölçer. Ana dalda web ve Soroban testleri geçtiğinde tablo ve rozet otomatik güncellenir. Arayüz ve Rust testleri kapsam oranına dahil değildir. CI raporunda `coverage/index.html` ve `lines.svg` bulunur. Ayrı [güvenlik iş akışı](.github/workflows/security.yml) npm, Cargo ve Git geçmişini tarar.
 
-**EN** — Run `npm run coverage` with the isolated test environment from [CI](.github/workflows/ci.yml). The badge captures measured line coverage of lib, services and API routes, excluding browser and Rust tests. Refresh it with `cp coverage/lines.svg docs/images/coverage.svg`. The separate security workflow checks both lockfiles and scans Git history for secrets.
+**EN** — Run `npm run coverage` with the isolated test environment from [CI](.github/workflows/ci.yml). The badge captures measured line coverage of lib, services and API routes, excluding browser and Rust tests. The tables and badge update automatically after both web and Soroban checks pass on `main`. The separate security workflow checks both lockfiles and scans Git history for secrets.
 
 **TR** — İlk kurulumun ardından proje kökünde çalıştırın. `test-local.sh` geçici veritabanı ve yerel posta ile Vitest ve Playwright çalıştırır. Çıkışta kendi veritabanını kaldırır. Gerçek Testnet transfer testi varsayılan olarak atlanır.
 
