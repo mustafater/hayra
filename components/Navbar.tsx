@@ -8,7 +8,7 @@ import {short, type Session} from '@/components/use-session'
 import type {ReactNode} from 'react'
 
 export function Navbar(s:Session){
- const {home, busy, menu, setMenu, setFilter, select, ok, task, theme, ready, user, admin, apply, connect, lang, t, url, api}=s
+ const {home, busy, menu, setMenu, setFilter, select, ok, task, theme, user, admin, apply, connect, lang, t, url, api}=s
 function Brand(){return <a href={url("")} className="brand"><img width="42" height="42" alt="" src="/icon.svg"/>HAYRA</a>}
  const nav=<><a href={url("/donate")} onClick={()=>{setFilter('all');setMenu(false)}}>{t("Bağışlar")}</a><a href={url("#seffaf")}>{t("Şeffaflık")}</a>{user?<>
  {home.wallet?<a className="walletAddress" href={url("/account")} title={home.wallet} aria-label={t("Cüzdan adresi")+' '+home.wallet}><Wallet size={16}/>{short(home.wallet)}</a>
@@ -29,7 +29,15 @@ function Brand(){return <a href={url("")} className="brand"><img width="42" heig
  window.history.pushState(null,'',u.pathname+u.search+u.hash)
  })
  }}>{languages.map(k=><option key={k} value={k}>{{tr:'Türkçe',en:'English',es:'Español',ar:'العربية'}[k]}</option>)}</select><label className="theme">{theme==='dark'?<MoonStar/>:theme==='light'?<Sun/>:<Monitor/>}
- <select aria-label={t("Tema")} value={theme} disabled={!ready||busy} onChange={e=>{const t=e.target.value;void task(async()=>{if(user)await api('theme',{theme:t});else localStorage.guestTheme=t;apply(t)})}}>
+ <select aria-label={t("Tema")} value={theme} disabled={busy} onChange={e=>{
+  const next=e.target.value
+  apply(next)
+  if(user){
+   void task(async()=>{await api('theme',{theme:next})})
+  }else{
+   try{localStorage.setItem('guestTheme',next)}catch{/* Keep the selection for this page when storage is blocked. */}
+  }
+ }}>
  <option value="system">{t("Sistem")}</option><option value="light">{t("Açık")}</option><option value="dark">{t("Koyu")}</option></select></label>
  <Button asChild><a href={url(user?'/account':'/login')}>{user?t("Hesabım"):t("Giriş yap")} <ArrowUpRight size={16}/></a></Button>
  <button className="mobile" aria-label={t("Menü")} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div>

@@ -189,7 +189,14 @@ p,.note{color:var(--muted)}
 .simFamily{margin:22px 0 12px}
 .simRow{display:flex;gap:10px;align-items:center;margin-bottom:10px}
 .simRow i{border-radius:50%;width:11px;height:11px;flex:none}
-.simRow select{min-width:0;flex:1;margin:0}
+.simFamilyHelp{display:flex;align-items:flex-start;gap:9px;padding:12px;background:var(--wash);border-radius:12px;line-height:1.5}
+.simFamilyHelp svg{flex:none;margin-top:2px;color:var(--green)}
+.simRelation{position:relative;flex:1;min-width:0}
+.simRelation select{display:block;appearance:none;width:100%;min-height:46px;margin:0;padding-inline:10px 40px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.simRelation svg{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);color:var(--green);pointer-events:none}
+.simRelation select:invalid{border-color:var(--green);color:var(--green);background:var(--wash)}
+.simRelation select:focus{outline:2px solid var(--green);outline-offset:2px}
+@media(forced-colors:active){.simRelation select{appearance:auto}.simRelation svg{display:none}}
 .simRow button:not(.simReset){font-size:23px;width:30px}
 .simRow bdi{font-size:14px;font-weight:700;max-width:42%}
 .simBar{display:flex;height:16px;border-radius:10px;overflow:hidden;margin-top:24px}

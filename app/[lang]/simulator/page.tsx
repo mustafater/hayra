@@ -1,6 +1,6 @@
 'use client'
 import {useState} from 'react'
-import {ChevronRight,RotateCcw,FlaskConical,Clock3} from 'lucide-react'
+import {ChevronDown,Info,ChevronRight,RotateCcw,FlaskConical,Clock3} from 'lucide-react'
 import {Navbar} from '@/components/Navbar'
 import {Footer} from '@/components/Footer'
 import {useSession} from '@/components/use-session'
@@ -13,7 +13,7 @@ export default function Simulator(){
   const s=useSession()
   const {t,url,lang}=s
   const [amount,setAmount]=useState('300')
-  const [roles,setRoles]=useState<Role[]>(['son','daughter'])
+  const [roles,setRoles]=useState<(Role|'')[]>(['son','daughter'])
   const [scenario,choose]=useState<Scenario>('payment')
   const [step,move]=useState(0)
   const timeline=scenarios[scenario]
@@ -21,7 +21,10 @@ export default function Simulator(){
   const format=(n:number)=>new Intl.NumberFormat(lang,{maximumFractionDigits:7}).format(n)
   const display=(n:string)=>format(Number(xlm(BigInt(n))))+' XLM'
   let plan:ReturnType<typeof simulation>=[],error=''
-  try{plan=simulation(amount,roles)}catch(e){error=t((e as Error).message)}
+  const selected=roles.filter(r=>r!=='')
+  const pending=selected.length!==roles.length
+  if(pending) error=t('simPendingRole')
+  else try{plan=simulation(amount,selected)}catch(e){error=t((e as Error).message)}
   const total=error?0:Number(stroops(amount.replace(',','.')))
   const released=step===timeline.length-1
   const family=event==='gift'||event==='inherited'
@@ -35,19 +38,24 @@ export default function Simulator(){
         <h3>{t('simPlan')}</h3>
         <label>{t('simAmount')}<input inputMode="decimal" maxLength={14} value={amount} onChange={e=>{move(0);setAmount(e.target.value)}}/></label>
         <div className="simFamily"><h4>{t('Aile ve paylar')}</h4>
+          <p className="simFamilyHelp" id="sim-family-help"><Info size={19} aria-hidden="true"/>{t('simFamilyHelp')}</p>
           {roles.map((r,i)=><div className="simRow" key={i}>
             <i style={{background:colors[i%colors.length]}}/>
-            <select aria-label={t('Aile bireyi')+' '+(i+1)} value={r}
+            <div className="simRelation">
+            <select autoFocus={!r} required aria-describedby="sim-family-help" aria-label={t('Aile bireyi')+' '+(i+1)} value={r}
               onChange={e=>{move(0);setRoles(roles.map((x,j)=>j===i?e.target.value as Role:x))}}>
+              <option value="" disabled>{t('simChooseRole')}</option>
               {relations.map(v=><option key={v} value={v}>{t('family_'+v)}</option>)}
             </select>
+            <ChevronDown size={24} strokeWidth={2.6} aria-hidden="true"/>
+            </div>
             <bdi>{plan[i]?display(plan[i].stroops):'—'}</bdi>
             <button disabled={roles.length===1} aria-label={t('simRemove')+' '+(i+1)}
               onClick={()=>{move(0);setRoles(roles.filter((_,j)=>j!==i))}}>×</button>
           </div>)}
-          <button className="hash" disabled={roles.length>=12} onClick={()=>{move(0);setRoles([...roles,'daughter'])}}>+ {t('Aile bireyi')}</button>
+          <button className="hash" disabled={pending||roles.length>=12} onClick={()=>{move(0);setRoles([...roles,''])}}>+ {t('simAddMember')}</button>
         </div>
-        {error?<p role="alert">{error}</p>:<>
+        {error?<p role={pending?'status':'alert'}>{error}</p>:<>
           <div className="simBar">{plan.map((p,i)=><i key={i} style={{background:colors[i%colors.length],flex:Number(p.stroops)/total}}/>)}</div>
           <p>{t('simHint')}</p>
         </>}
