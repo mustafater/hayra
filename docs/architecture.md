@@ -31,7 +31,7 @@ Keep the old ID in `HAYRA_ESCROW_ID`. Set a distinct `HAYRA_ESCROW_V2_ID` for ne
 | /api/admin/insights/stream | GET | Admin SSE heartbeat and refresh |
 | /api/admin/insights/monitoring | GET | Service samples, API performance, last mail result |
 | /api/admin/insights/feedback | GET, POST | Restricted decrypted responses, import or update |
-| /api/admin/insights/security, /api/admin/insights/challenges | GET, POST | Reviewed HTTPS evidence by checklist key |
+| /api/admin/insights/security, /api/admin/insights/project-status | GET, POST | Reviewed HTTPS evidence by checklist key |
 | /api/monitor | POST | Private worker probe and indexing |
 
 TR · Yönetim uç noktaları imzalı yönetici oturumu ister. Yazma istekleri aynı kaynaktan JSON olmalıdır. İzleme için en az 32 karakterlik HAYRA_CRON_TOKEN ve web sunucusuyla aynı HAYRA_PORT değerini ayarlayın. Ayrı terminalde `npm run monitor` çalıştırın. İzleyici ödeme veya e-posta göndermez.
@@ -44,7 +44,7 @@ The stream checks the session before each update and reconnects after about a mi
 
 TR · Mevcut veritabanını yedekleyin. Boş test veritabanında geri yüklemeyi deneyin. Eski şemaya aşağıdaki SQL dosyasını yalnız bir kez uygulayın. Yeni kurulumda `npm run db` zaten tüm tabloları hazırlar.
 
-EN · Back up the existing database and test a restore in isolation. Run this additive upgrade once on a pre-challenge schema with DATABASE_URL configured. Skip the SQL step on a fresh full-schema installation.
+EN · Back up the existing database and test a restore in isolation. Run this additive upgrade once on a schema without the monitoring and feedback tables with DATABASE_URL configured. Skip the SQL step on a fresh full-schema installation.
 
 ```sh
 npm ci

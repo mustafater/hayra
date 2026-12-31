@@ -1,4 +1,4 @@
-# HAYRA • Demo Day
+# HAYRA • Örnek bağış / Donation walkthrough
 
 ## 1 · Why HAYRA? / Neden HAYRA?
 
@@ -10,7 +10,9 @@ Bir bağışçı hem ödemenin nereye gittiğini hem de teslimat doğrulanamazsa
 
 ![Mobile demo](images/mobile-en.jpg)
 
-Open a campaign, switch language, review the payment and show My donations. Explain the Testnet label and use a dedicated demonstration wallet.
+[Kampanyaları açın](https://hayra.onrender.com/tr#bagis). Testnet cüzdanınızı bağlayın ve imza öncesinde tutarı ve alıcıyı doğrulayın. Bağışlarım bölümünden işlem geçmişine ulaşabilirsiniz.
+
+[Browse campaigns](https://hayra.onrender.com/en#bagis). Connect a dedicated Testnet wallet and verify the amount and recipient before signing. Find your payment history in My donations.
 
 ## 3 · Two approvals / İki onay
 
@@ -26,35 +28,14 @@ sequenceDiagram
   S->>X: Pay configured charity
 ```
 
-Demonstrate the negative Rust test for changed amounts. Explain that a pending plan can follow refund or beneficiary rules. Do not show private family records.
+Yönetici ve bağışçı aynı emanet kimliğini, alıcıyı, tutarı, belge özetini ve son tarihi onaylar. Teklif değişirse güncel koşulları inceleyin. Ödeme gerçekleşmezse [iade ve aileye dağıtım kurallarını](../README.md#tr-escrow) kontrol edin.
 
-## 4 · Operations / İşletim
+Both approvals must match the escrow ID, recipient, amount, evidence digest and deadline. Review the latest terms if the proposal changes. Check the [refund and beneficiary rules](../README.md#en-escrow) if payment does not complete.
 
-![Local metrics](images/metrics.png)
+## 4 · Ödeme takibi / Payment tracking
 
-Show the UTC cohort rules and explain the difference between an indexed event and a verified user. The preview uses disposable fixtures. Replace it with reviewed live evidence before submission.
+Bağışlarım ekranında doğrulanmış ödemenin PDF sertifikasını indirin. QR koduyla işlemi kontrol edin. [Harita](https://hayra.onrender.com/tr/transparency) kampanya rotasını gösterir. Fiziksel teslimat ayrıca doğrulanmalıdır.
 
-## 5 · Validation / Doğrulama
+Download a verified payment’s PDF certificate in My donations and scan its QR code. The [map](https://hayra.onrender.com/en/transparency) shows campaign routes. Physical delivery requires separate confirmation.
 
-Report the number of real participants only after verification. Show the top feedback theme, one shipped improvement, its commit and the follow-up result. The first milestones are 5 participants and 30 active users. The next cycle targets 200 additional participants.
-
-## 6 · Invitation / Davet
-
-Invite testers to try a Testnet campaign and rate the flow. Share the approved live demo and form only after publication.
-
-## Video çekim akışı / Recording script
-
-| Time | Screen | Narration |
-|---|---|---|
-| 0–20 s | Mobile landing | Introduce the delivery problem and Testnet scope. |
-| 20–50 s | Guide, wallet, campaign | Explain signing and direct donations. Mask wallet metadata. |
-| 50–90 s | Escrow | Show fictional allocations, two distinct approvals and a rejected mismatch. |
-| 90–115 s | Activity | Open a confirmed transaction in Explorer when available. |
-| 115–145 s | Admin | Show the event index, monitoring and anonymized usage figures. |
-| 145–165 s | Feedback | Show a real improvement and invite testers. |
-
-## X paylaşım taslağı / Unpublished community draft
-
-> Building HAYRA on Stellar Testnet. Donors can explore multilingual campaigns, track XLM payments and review delivery evidence before approving an escrow release. We’re looking for testers to help improve the experience. #Stellar #Soroban
-
-Add the approved demo URL before publishing. Record the public post URL after publication.
+[Video (EN)](hayra-demo.mp4) · [Stellar Testnet](full-orbit.md) · [Kullanıcı rehberi / User guide](guide.md)

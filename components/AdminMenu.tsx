@@ -1,5 +1,5 @@
 'use client'
-import {sections} from '@/lib/challenges'
+import {sections} from '@/lib/insights'
 import {type Session} from '@/components/use-session'
 import type {ReactNode} from 'react'
 

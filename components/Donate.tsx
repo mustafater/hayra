@@ -1,5 +1,5 @@
 'use client'
-import {formUrl} from '@/lib/challenges'
+import {formUrl} from '@/lib/insights'
 import {useEffect} from 'react'
 import {X} from 'lucide-react'
 import {Button} from '@/components/ui/button'

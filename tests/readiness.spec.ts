@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { sections } from '../lib/challenges'
+import { sections } from '../lib/insights'
 test('insights and worker are private', async ({ request }) => {
   for (const section of [...sections, 'stream']) {
     const path = '/api/admin/insights/' + section

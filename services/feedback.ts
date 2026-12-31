@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:cr
 import { StrKey } from '@stellar/stellar-sdk'
 import { mailKey } from '../lib/mail'
 import { db, digest } from '../lib/accounts'
-import { columns } from '../lib/challenges'
+import { columns } from '../lib/insights'
 const secret = () => Buffer.from(hkdfSync('sha256', mailKey(), Buffer.alloc(0), 'hayra-feedback-v1', 32))
 export function seal(id: string, data: unknown) {
   const iv = randomBytes(12)

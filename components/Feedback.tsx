@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { columns } from '@/lib/challenges'
+import { columns } from '@/lib/insights'
 type Row = {
   id: string
   name: string

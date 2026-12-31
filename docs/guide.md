@@ -20,11 +20,17 @@
 6. On v2 the admin signs the evidence and payment terms. Inspect the document, recipient, amount, proof and expiry before signing as donor. Review again after any change.
 7. Use the feedback invitation after payment when configured. Public wallet listing is optional.
 
+## Proje durumu / Project status
+
+**TR** · Yönetici oturumuyla **Yönetim → Proje durumu** ekranını açın. İncelediğiniz kontrolün altına HTTPS bağlantısını ekleyip kaydedin. Kaydı kaldırmak için alanı boş kaydedin. Güvenlik ilerlemesi ayrı Güvenlik ekranındaki kontrollerden hesaplanır. Bağlantı sayısı bağımsız denetim sonucu sayılmaz.
+
+**EN** · Sign in as an administrator and open **Admin → Project status**. Expand a reviewed item and save its HTTPS link. Save an empty field to remove the link. Security progress comes from the separate Security checklist. The progress indicator tracks documented checks and does not certify an independent audit.
+
 ## Geri bildirim / Feedback collection
 
 TR · [Apps Script şablonunu](../scripts/onboarding.gs) özel bir projeye kopyalayın. Google hesabınızda createHayraForm işlevini bir kez çalıştırın. Formu önizleyin, yanıt tablosunu özel tutun. Yanıt bağlantısını NEXT_PUBLIC_FEEDBACK_FORM olarak ayarlayıp tekrar derleyin. Yanıt sayfasını Excel olarak indirip yönetim panelinde Geri bildirimler bölümüne aktarın.
 
-EN · Run createHayraForm once in your own private Google Apps Script project. Check the form's audience, respondent access and privacy notice. Keep its response spreadsheet restricted. Set NEXT_PUBLIC_FEEDBACK_FORM to the respondent URL and rebuild. Download the response sheet as XLSX. Import it through Admin → Feedback. Preserve the original export for reviewers.
+EN · Run createHayraForm once in your own private Google Apps Script project. Check the form's audience, respondent access and privacy notice. Keep its response spreadsheet restricted. Set NEXT_PUBLIC_FEEDBACK_FORM to the respondent URL and rebuild. Download the response sheet as XLSX. Import it through Admin → Feedback. Restrict access to the original export.
 
 | Field | Rules |
 |---|---|
@@ -36,6 +42,6 @@ EN · Run createHayraForm once in your own private Google Apps Script project. C
 
 Import the first sheet with exact column headings, up to 500 responses per batch, 2 MB XLSX and 1 MB JSON. Identical answers collapse in the admin view. The original Google export retains every row and timestamp. Keep downloads outside the repository. The admin export contains private contact data.
 
-Verify a participant manually against their linked wallet and successful Testnet payment before marking them verified. The challenge view counts one address per distinct member with matching activity and permission. Any conflicting refusal excludes that address. Green and Blue evidence is reviewed manually except the participant count. Black Belt uses a rolling 30-day UTC window. Never count synthetic wallets or staff test fixtures.
+**TR** · Doğrulama öncesinde üyenin bağlı cüzdanını ve başarılı Testnet ödemesini kontrol edin. Proje durumu, izin veren doğrulanmış üyelerin toplamını ve son 30 UTC gününde aktif olanları gösterir. Bir üye bir kez sayılır. Çelişkili izinlerde ilgili adres listeye alınmaz. Kişisel bilgileri ve çalışma dosyasını gizli tutun.
 
-For each iteration record the anonymized issue, affected users, proposed improvement, acceptance test and before/after result. Mark it improved only after linking the real HAYRA commit. Add a sanitized summary to the README. Keep the full workbook restricted to authorized reviewers and publish only consenting public addresses.
+**EN** · Verify the linked wallet and successful Testnet payment before marking a participant as verified. Project status shows consenting verified members and those active in the last 30 UTC days. Each member counts once. Conflicting consent excludes the address. Keep the workbook private and remove personal details from issue summaries.

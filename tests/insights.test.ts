@@ -1,6 +1,6 @@
 import { it, expect, vi, afterEach } from 'vitest'
 import { Asset, Contract, Keypair, Networks, xdr } from '@stellar/stellar-sdk'
-import { columns } from '../lib/challenges'
+import { columns } from '../lib/insights'
 import { parseResponses, open } from '../services/feedback'
 import { summarize } from '../services/metrics'
 import { parameters, bytes } from '../lib/escrow-chain'

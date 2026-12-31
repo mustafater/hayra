@@ -1,4 +1,4 @@
-import { levels, checks } from '@/lib/challenges'
+import { projectChecks, checks } from '@/lib/insights'
 export function Proofs({
   security,
   t,
@@ -14,11 +14,9 @@ export function Proofs({
   allParticipants: string[]
   save: (b: object) => Promise<void>
 }) {
-  const count = participants.length
+  const items = security ? checks : projectChecks
   function met(item: string): boolean {
     if (item === 'security') return checks.every(met)
-    if (item === 'users5') return allParticipants.length >= 5
-    if (item.startsWith('users')) return count >= Number(item.slice(5))
     return !!proofs[item]
   }
   return (
@@ -27,7 +25,7 @@ export function Proofs({
       {!security && (
         <details>
           <summary>
-            {t('verified')} · {count} / 30
+            {t('verified')} · {allParticipants.length} · {t('activeMonth')} · {participants.length}
           </summary>
           {allParticipants.map((w) => (
             <p key={w}>
@@ -42,53 +40,45 @@ export function Proofs({
           ))}
         </details>
       )}
-      {(security ? [checks] : levels).map((items, i) => (
-        <article key={i}>
-          <h4>
-            {security ? t('security') : ['🟢 Green Belt', '🔵 Blue Belt', '⚫ Black Belt'][i]} ·{' '}
-            {items.filter(met).length}/{items.length}
-          </h4>
-          <progress max={items.length} value={items.filter(met).length} />
-          {items.map((item) => (
-            <details key={item}>
-              <summary>
-                {met(item) ? '✓' : '○'} {t(item)}
-              </summary>
-              {item.startsWith('users') ? (
-                item === 'users5' ? (
-                  allParticipants.length
-                ) : (
-                  count
-                )
-              ) : item === 'security' ? (
-                checks.filter(met).length + '/' + checks.length
-              ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    void save({ item, link: new FormData(e.currentTarget).get('link') })
-                  }}
-                >
-                  <input
-                    aria-label={t(item)}
-                    type="url"
-                    name="link"
-                    placeholder="https://"
-                    defaultValue={proofs[item] || ''}
-                    key={proofs[item] || '-'}
-                  />
-                  <button>{t('saveProof')}</button>
-                  {proofs[item] && (
-                    <a href={proofs[item]} rel="noreferrer" target="_blank">
-                      ↗
-                    </a>
-                  )}
-                </form>
-              )}
-            </details>
-          ))}
-        </article>
-      ))}
+      <article>
+        <h4>
+          {t(security ? 'security' : 'projectChecks')} ·{' '}
+          {items.filter(met).length}/{items.length}
+        </h4>
+        <progress max={items.length} value={items.filter(met).length} />
+        {items.map((item) => (
+          <details key={item}>
+            <summary>
+              {met(item) ? '✓' : '○'} {t(item)}
+            </summary>
+            {item === 'security' ? (
+              checks.filter(met).length + '/' + checks.length
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void save({ item, link: new FormData(e.currentTarget).get('link') })
+                }}
+              >
+                <input
+                  aria-label={t(item)}
+                  type="url"
+                  name="link"
+                  placeholder="https://"
+                  defaultValue={proofs[item] || ''}
+                  key={proofs[item] || '-'}
+                />
+                <button>{t('saveProof')}</button>
+                {proofs[item] && (
+                  <a href={proofs[item]} rel="noreferrer" target="_blank">
+                    ↗
+                  </a>
+                )}
+              </form>
+            )}
+          </details>
+        ))}
+      </article>
     </>
   )
 }

@@ -35,11 +35,28 @@ test('Yönetici Freighter imzasıyla üyelik olmadan tüm panele erişir ve çı
  expect(session.find(c=>c.name==='hayra-admin')).toMatchObject({httpOnly:true,secure:true,sameSite:'Strict'})
  expect(session.find(c=>c.name==='hayra')).toBeUndefined()
 
- for(const route of ['metrics','monitoring','feedback','events','security','challenges']){
+ for(const route of ['metrics','monitoring','feedback','events','security','project-status']){
   expect((await page.request.get('/api/admin/insights/'+route)).status()).toBe(200)
   await page.goto('/tr/admin/'+route)
   await expect(page.getByTestId('insights').locator('article').first()).toBeVisible()
   if(process.env.HAYRA_CAPTURE==="1" && ["metrics","monitoring"].includes(route))await page.getByTestId("insights").screenshot({path:"docs/images/"+route+".png"})
+  if(route==='project-status'){
+   const path='/api/admin/insights/project-status'
+   const headers={Origin:process.env.APP_ORIGIN!}
+   const link='https://example.invalid/check'
+   expect((await page.request.post(path,{headers,data:{item:'commits8',link}})).status()).toBe(400)
+   expect((await page.request.post(path,{headers,data:{item:'mobile',link}})).ok()).toBe(true)
+   expect((await (await page.request.get(path)).json()).proofs.mobile).toBe(link)
+   expect((await (await page.request.get('/api/admin/insights/security')).json()).proofs.mobile).toBeUndefined()
+   expect((await page.request.post(path,{headers,data:{item:'mobile',link:''}})).ok()).toBe(true)
+   for(const [lang,label] of Object.entries({tr:'Proje durumu',en:'Project status',es:'Estado del proyecto',ar:'حالة المشروع'})){
+    await page.goto('/'+lang+'/admin/'+(lang==='tr'?'challenges':'project-status'))
+    await expect(page).toHaveURL(new RegExp('/'+lang+'/admin/project-status$'))
+    await expect(page.getByTestId('insights').locator('h3')).toHaveText(label)
+    await expect(page.getByTestId('insights').locator('progress')).toHaveCount(1)
+    await expect(page.getByTestId('insights')).not.toContainText(/Belt|\+ commits|Demo Day/)
+   }
+  }
   if(route==='security'){
    const path='/api/admin/insights/security'
    const headers={Origin:process.env.APP_ORIGIN!}
@@ -50,7 +67,7 @@ test('Yönetici Freighter imzasıyla üyelik olmadan tüm panele erişir ve çı
   }
   if(route==='feedback'){
    const {default:write}=await import('write-excel-file/node')
-   const {columns}=await import('../lib/challenges')
+   const {columns}=await import('../lib/insights')
    const buffer=await write([columns,['QA','test@example.org',Keypair.random().publicKey(),'4','5','QA sample','Improve','No']].map(row=>row.map(value=>({value})))).toBuffer()
    await page.locator('input[type=file]').setInputFiles({name:'test.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer})
    await expect(page.getByText('QA sample').first()).toBeVisible()

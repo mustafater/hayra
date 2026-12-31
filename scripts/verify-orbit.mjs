@@ -1,4 +1,4 @@
-// Read-only verification of HAYRA's Stellar Hacks submission. No signing keys required.
+// Read-only verification of HAYRA Testnet payments. No signing keys required.
 import assert from 'node:assert/strict'
 import { Address, Asset, Contract, Horizon, Networks, StrKey, TransactionBuilder, rpc, scValToNative } from '@stellar/stellar-sdk'
 import { matches } from '../lib/domain.mjs'

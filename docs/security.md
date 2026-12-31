@@ -1,7 +1,7 @@
 # Güvenlik kontrolü / Security review
 
 Yerel kontrollerin kapsamı aşağıdadır. Yayın öncesi açık maddeleri doğrulayın ve yönetici paneline kanıt bağlantılarını ekleyin.
-Local checks cover the cases below. Complete pending reviews against the deployed revision before submission.
+Local checks cover the cases below. Complete pending reviews against the deployed revision before release.
 
 | Control | Local evidence | Release review |
 |---|---|---|

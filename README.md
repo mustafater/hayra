@@ -6,7 +6,15 @@
 
 **[Canlı demo](https://hayra.onrender.com/tr) · [Live demo](https://hayra.onrender.com/en)** · Stellar Testnet
 
-[🇹🇷 Türkçe](#tr) · [🇬🇧 English](#en) · [Teknik rehber / Technical guide](#technical)
+HAYRA ile bir kampanya seçin, test XLM ile bağış yapın ve ödemeyi Stellar üzerinde doğrulayın. Emanet bağışında kurumun sunduğu belgeyi ve ödeme koşullarını inceleyip cüzdanınızla onay verebilirsiniz.
+
+Choose a campaign, donate test XLM and verify the payment on Stellar. With escrow, you can review the charity’s evidence and payment terms before signing the release.
+
+**Stellar Testnet** · Gerçek para kullanılmaz. Only test funds are used.
+
+[🇹🇷 Türkçe](#tr) · [🇬🇧 English](#en) · [Español](https://hayra.onrender.com/es) · [العربية](https://hayra.onrender.com/ar)
+
+[Şeffaflık haritası](https://hayra.onrender.com/tr/transparency) · [Transparency map](https://hayra.onrender.com/en/transparency) · [Video (EN)](docs/hayra-demo.mp4) · [Testnet işlemleri / Transactions](#testnet) · [Teknik rehber / Developer guide](#technical) · [MIT](LICENSE)
 
 ![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-103e35)
 ![Soroban](https://img.shields.io/badge/Soroban-WASM-ab782d)
@@ -16,61 +24,9 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169e1)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ed)
 
-## Stellar Hacks · Full Orbit
-
-[English demo video](docs/hayra-demo.mp4) · [Judge walkthrough and submission text](docs/full-orbit.md) · [MIT license](LICENSE)
-
-**EN** · HAYRA helps a donor check where a payment went. For conditional giving, a Soroban escrow lets the donor and administrator approve the same release terms. The first donation sent 1 test XLM directly. For the second, the donor deposited 1 test XLM into escrow. The administrator replaced the initial proposal and the donor signed the latest one. The contract paid the demo charity once and recorded `completed`. Both donations used a local database separate from the public demo.
-
-**TR** · Bağışçı ödemeyi zincir üzerinden takip edebilir. Koşullu bağışta yönetici ve bağışçı aynı ödeme koşullarını onaylar. Aşağıdaki 1 XLM doğrudan bağış yerel HAYRA uygulamasından Stellar Testnet’e gönderildi. Canlı demo ayrı veritabanı kullanır. Ayrı bir işlemle 1 test XLM emanete yatırıldı. Yönetici ilk teklifi güncelledi. Bağışçı son teklifi imzalayınca sözleşme örnek kuruma tek seferde 1 test XLM aktardı ve durumu `completed` olarak kaydetti.
-
-| Stellar Testnet · 30 December 2026 UTC | Explorer |
-|---|---|
-| Soroban escrow v2 | [`CBQXXF6LW4FPZ4TUSJDFOOLCMTVRCWAJVTJLRKUQMEO25VXAV52IJYZE`](https://stellar.expert/explorer/testnet/contract/CBQXXF6LW4FPZ4TUSJDFOOLCMTVRCWAJVTJLRKUQMEO25VXAV52IJYZE) |
-| Deploy · 14:41:42 | [`c6ed3f0b78a5c9b3907547a21d2394c0e36e6fc0866a958eafb11feebbacae78`](https://stellar.expert/explorer/testnet/tx/c6ed3f0b78a5c9b3907547a21d2394c0e36e6fc0866a958eafb11feebbacae78) |
-| General donation · 14:43:27 | [`e70a08aa3ffba60dceef20b678c1d2566d036c3064091ce6cf40cb52d3208455`](https://stellar.expert/explorer/testnet/tx/e70a08aa3ffba60dceef20b678c1d2566d036c3064091ce6cf40cb52d3208455) |
-| Escrow plan · 15:56:52 | [`1605c9499000b550b8ed8ef3b3dfe93d9f230289add5d8f01a86b247e85549ec`](https://stellar.expert/explorer/testnet/tx/1605c9499000b550b8ed8ef3b3dfe93d9f230289add5d8f01a86b247e85549ec) |
-| Escrow deposit · 15:56:57 | [`cc38c8f91aa9abdf8137205b0483f966404f66e7357460557ec432fedc71fd3b`](https://stellar.expert/explorer/testnet/tx/cc38c8f91aa9abdf8137205b0483f966404f66e7357460557ec432fedc71fd3b) |
-| Admin approval · 17:03:37 | [`7f533a02537af50b95fac8faace286bbe1d9745f7129827f870b72827519d498`](https://stellar.expert/explorer/testnet/tx/7f533a02537af50b95fac8faace286bbe1d9745f7129827f870b72827519d498) |
-| Donor approval and release · 17:07:07 | [`78fe7c560484f7b9ff0d85570eff3bb806b0e1a85865cca8bdeb6be33ff09d09`](https://stellar.expert/explorer/testnet/tx/78fe7c560484f7b9ff0d85570eff3bb806b0e1a85865cca8bdeb6be33ff09d09) |
-| Testnet recipient | [`GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU`](https://stellar.expert/explorer/testnet/account/GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU) |
-
-**Read-only verification / Salt okunur doğrulama** · Node.js 22
-
-```sh
-npm ci
-node scripts/verify-orbit.mjs
-```
-
-## Stellar Journey · Levels 4–6
-
-[Render + Neon kurulum rehberi / Deployment guide](docs/render.md)
-
 [![HAYRA CI](https://github.com/mustafater/hayra/actions/workflows/ci.yml/badge.svg)](https://github.com/mustafater/hayra/actions/workflows/ci.yml)
 
-**TR** · Canlı demo Stellar Testnet üzerinde çalışır. Gerçek para kullanılmaz. Panel görüntüleri izole testlerden alınmıştır. İzleme ekranındaki hata oranına kasıtlı erişim reddi testleri dahildir.
-
-**EN** · The live demo runs on Stellar Testnet and uses no real funds. Dashboard previews show isolated tests including intentional authorization failures and mocked Soroban outcomes.
-
 <img src="docs/images/mobile-tr.jpg" alt="Türkçe mobil ana sayfa" width="260"> <img src="docs/images/mobile-en.jpg" alt="English mobile home page" width="260">
-
-[Architecture & API / Mimari](docs/architecture.md) · [Guide / Rehber](docs/guide.md) · [Security / Güvenlik](docs/security.md) · [Demo Day & video](docs/demo.md)
-
-| Level | Yerel uygulama / Local implementation | Bekleyen kanıt / Pending evidence |
-|---|---|---|
-| 🟢 4 · 8+ commits | [XLM SAC calls](contracts/halal-donation/src/lib.rs), [Testnet payout](https://stellar.expert/explorer/testnet/tx/78fe7c560484f7b9ff0d85570eff3bb806b0e1a85865cca8bdeb6be33ff09d09), mobile layout, [CI/CD](.github/workflows/ci.yml) | — |
-| 🔵 5 · 10+ commits | [Google Form template](scripts/onboarding.gs), private XLSX export, [feedback workflow](docs/guide.md), MVP walkthrough | 5+ consenting real Testnet users and Explorer links, restricted workbook, feedback and improvement commit |
-| ⚫ 6 · 30+ commits | [Metrics](docs/images/metrics.png), [monitoring](docs/images/monitoring.png), [event indexing](services/indexer.ts), [two approvals](contracts/halal-donation/src/test.rs) | 30+ verified active participants, live dashboards, security sign-off and community post |
-
-**TR** · Yönetici ve bağışçı aynı emanet kimliği, kanıt özeti, alıcı, tutar ve son tarihi iki ayrı işlemde onaylar. XLM sözleşmesi ödeme için çağrılır. Özel token veya likidite havuzu kullanılmaz. İndeksleyici, başarılı olayları kaldığı yerden alır. Yönetim panelinin yarışma bölümünde kanıtları ve izinli adresleri takip edin.
-
-**EN** · Admin and donor authorize the same escrow ID, evidence digest, recipient, amount and deadline in separate calls. The contract then invokes the native XLM Stellar Asset Contract. No custom token or pool is used. An incremental event index feeds the authenticated dashboard through refresh events. See [deployment and API notes](docs/architecture.md) for cursor recovery and monitoring.
-
-### Geri bildirim yol haritası / Feedback roadmap
-
-İlk beş gerçek katılımcının puanlarını ve önerilerini değerlendirin. En sık yaşanan sorunu seçin, çözümü test edin ve bu bölüme commit bağlantısını ekleyin. Otuz aktif kullanıcıya ulaşıldığında geri dönüş oranlarını yeniden karşılaştırın.
-
-Review the first five real responses, prioritize a recurring issue, ship a tested change and link the commit here. Compare retention after reaching thirty active users. No verified participant list or feedback-driven release is available yet. Keep names and email addresses private. Include a restricted reviewer link for the full workbook and only approved public Explorer links.
 
 <a id="tr"></a>
 
@@ -78,7 +34,7 @@ Review the first five real responses, prioritize a recurring issue, ship a teste
 
 HAYRA, bir bağışın kampanya seçiminden ödeme doğrulamasına ve dağıtım takibine kadar nasıl ilerlediğini Stellar Testnet üzerinde gösterir. Bağışçı test XLM’yi doğrudan kuruma gönderebilir veya belirli koşullarla bir Soroban sözleşmesinde tutabilir.
 
-**Yerel deneme ortamı.** Yalnızca test bakiyesi, örnek kimlikler ve temsili belgeler kullanın. Sunucuyu internete açmayın. Proje gerçek bağış veya vekâlet kabul etmez. Kurumsal, hukuki veya dinî uygunluk onayı yoktur.
+**Testnet ortamı.** Yalnızca test bakiyesi, örnek kimlikler ve temsili belgeler kullanın. Yerel geliştirme sunucusunu internete açmayın. Proje gerçek bağış veya vekâlet kabul etmez. Kurumsal, hukuki veya dinî uygunluk onayı yoktur.
 
 [Özellikler](#tr-features) · [Helal Bağış](#tr-escrow) · [Kurulum](#tr-install) · [Mimari ve akışlar](#technical) · [Testler](#tests)
 
@@ -100,9 +56,9 @@ HAYRA, bir bağışın kampanya seçiminden ödeme doğrulamasına ve dağıtım
 | Adak, akika, şükür kurbanı | Her biri 100 XLM | İsim ve vekâlet onayı |
 | Bayram kurbanı | Hisse başına 75 XLM | 1–7 hisse, isim ve vekâlet onayı |
 
-**Şeffaflık.** Ana sayfa doğrulanan doğrudan ödemelerin sayısını, toplamını ve son işlemlerin bağlantılarını gösterir. Ödeme Stellar üzerinde doğrulanır. Vekâlet kabulü, kesim planı, kesim ve dağıtım aşamalarını yönetici bildirir. Emanet hareketleri kendi ekranında takip edilir.
+**[Şeffaflık haritası](https://hayra.onrender.com/tr/transparency)** üzerinden kampanya ve tarih seçerek ödenen, emanette tutulan ve iade edilen tutarları inceleyin. “Örnek rotayı göster” ile Türkiye–Somali rotasını deneyin. Doğrulanmış ödemelerin PDF sertifikasındaki QR kodu, işlem kaydını açar. Vekâlet kabulü, kesim planı, kesim ve dağıtım aşamalarını yönetici bildirir. Emanet hareketleri kendi ekranında takip edilir.
 
-**Yönetim.** Yönetici `/tr/admin/login` adresinde yetkili cüzdanıyla imza verir. Bu ayrı oturum üyelik veya e-posta kodu gerektirmez. Panelde kampanya oluşturma, fiyat ve çeviri düzenleme, yayını açma veya kapatma, üye arama, hesap askıya alma, bağış takibi, erişim taleplerini inceleme ve posta ayarları bulunur.
+**Yönetim.** Yönetici `/tr/admin/login` adresinde yetkili cüzdanıyla imza verir. Bu ayrı oturum üyelik veya e-posta kodu gerektirmez. Panelde kampanya oluşturma, fiyat ve çeviri düzenleme, yayını açma veya kapatma, üye arama, hesap askıya alma, bağış takibi, erişim taleplerini inceleme ve posta ayarları bulunur. Proje durumu ekranında teknik kontrolleri ve güvenlik incelemesinin ilerlemesini izleyebilirsiniz.
 
 **Diller ve görünüm.** `/tr`, `/en`, `/es` ve `/ar` desteklenir. Menüdeki dil değişimi sayfayı yenilemeden uygulanır ve tercih cihazda, oturum açıksa hesapta saklanır. Dil içeren bir bağlantıyı açmak kayıtlı tercihi değiştirmez. Eksik kampanya çevirilerinde Türkçe kullanılır. Arapça sağdan sola gösterilir. Mobil menü ve açık, koyu veya sistem teması seçilebilir.
 
@@ -148,7 +104,7 @@ Sonraki açılışlar için `docker compose up -d`, durum için `docker compose 
 
 HAYRA demonstrates a donation journey on Stellar Testnet, from choosing a campaign to verifying payment and tracking distribution. Donors can send test XLM directly to a charity or hold it in a Soroban smart contract until agreed conditions are met.
 
-**Local demonstration only.** Use test balances, fictional identities and sample documents. Keep the server off the public internet. HAYRA does not accept real donations or religious mandates. It carries no institutional, legal or religious endorsement.
+**Testnet environment.** Use test balances, fictional identities and sample documents. Keep your local development server private. HAYRA does not accept real donations or religious mandates. It carries no institutional, legal or religious endorsement.
 
 [Features](#en-features) · [Halal donation](#en-escrow) · [Installation](#en-install) · [Architecture and flows](#technical) · [Tests](#tests)
 
@@ -170,9 +126,9 @@ HAYRA demonstrates a donation journey on Stellar Testnet, from choosing a campai
 | Votive, newborn and thanksgiving sacrifices | 100 XLM each | Name and authorization |
 | Eid sacrifice | 75 XLM per share | 1–7 shares, name and authorization |
 
-**Transparency.** The homepage shows the count and total of verified direct payments and links to recent transactions. Stellar confirms payment. The administrator reports acceptance of the mandate, scheduling, sacrifice and distribution. Escrow activity has its own history.
+**[Transparency map](https://hayra.onrender.com/en/transparency)** lets you filter payments, escrow balances and refunds by campaign and date. Choose “Preview a route” to see the Türkiye–Somalia example. Scan the QR code on a verified payment’s PDF certificate to open its transaction record. The administrator reports acceptance of the mandate, scheduling, sacrifice and distribution. Escrow activity has its own history.
 
-**Administration.** At `/en/admin/login`, the administrator signs with the authorized wallet. This independent session requires no member account or email code. Administrators can create campaigns, edit prices and translations, toggle visibility, search and suspend members, track donations, review access requests and configure email.
+**Administration.** At `/en/admin/login`, the administrator signs with the authorized wallet. This independent session requires no member account or email code. Administrators can create campaigns, edit prices and translations, toggle visibility, search and suspend members, track donations, review access requests and configure email. Project status tracks technical checks and security review progress.
 
 **Languages and display.** Routes support `/tr`, `/en`, `/es` and `/ar`. Switching languages updates the page without a reload and saves the choice on the device and in the signed-in account. Opening a localized link leaves the saved preference intact. Missing campaign translations fall back to Turkish. Arabic uses right-to-left layout. A mobile menu and light, dark and system themes are available.
 
@@ -212,9 +168,43 @@ Use `docker compose up -d` to restart, `docker compose ps -a` to check status an
 
 ---
 
+<a id="testnet"></a>
+
+## Stellar Testnet işlemleri / Transactions
+
+**TR** · Aşağıdaki iki örnek ayrı bir yerel veritabanıyla gerçekleştirildi. İlkinde bağışçı 1 test XLM gönderdi. İkincisinde sözleşmeye 1 test XLM yatırdı. Yönetici ödeme teklifini güncelledi ve bağışçı son teklifi imzaladı. Sözleşme kuruma bir kez ödeme yaptı. Testnet sıfırlandığında geçmiş kayıtlar erişilemez hâle gelebilir.
+
+**EN** · These examples used a local database separate from the public demo. The donor sent 1 test XLM directly and deposited another 1 test XLM into escrow. The administrator revised the proposal. The donor signed the latest terms and the contract paid the charity once. Testnet resets may remove historical records.
+
+[İşlem doğrulama rehberi / Verification guide](docs/full-orbit.md) · [Soroban contract](contracts/halal-donation/src/lib.rs) · [Contract tests](contracts/halal-donation/src/test.rs)
+
+| Stellar Testnet · 30 December 2026 UTC | Explorer |
+|---|---|
+| Soroban escrow v2 | [`CBQXXF6LW4FPZ4TUSJDFOOLCMTVRCWAJVTJLRKUQMEO25VXAV52IJYZE`](https://stellar.expert/explorer/testnet/contract/CBQXXF6LW4FPZ4TUSJDFOOLCMTVRCWAJVTJLRKUQMEO25VXAV52IJYZE) |
+| Deploy · 14:41:42 | [`c6ed3f0b78a5c9b3907547a21d2394c0e36e6fc0866a958eafb11feebbacae78`](https://stellar.expert/explorer/testnet/tx/c6ed3f0b78a5c9b3907547a21d2394c0e36e6fc0866a958eafb11feebbacae78) |
+| General donation · 14:43:27 | [`e70a08aa3ffba60dceef20b678c1d2566d036c3064091ce6cf40cb52d3208455`](https://stellar.expert/explorer/testnet/tx/e70a08aa3ffba60dceef20b678c1d2566d036c3064091ce6cf40cb52d3208455) |
+| Escrow plan · 15:56:52 | [`1605c9499000b550b8ed8ef3b3dfe93d9f230289add5d8f01a86b247e85549ec`](https://stellar.expert/explorer/testnet/tx/1605c9499000b550b8ed8ef3b3dfe93d9f230289add5d8f01a86b247e85549ec) |
+| Escrow deposit · 15:56:57 | [`cc38c8f91aa9abdf8137205b0483f966404f66e7357460557ec432fedc71fd3b`](https://stellar.expert/explorer/testnet/tx/cc38c8f91aa9abdf8137205b0483f966404f66e7357460557ec432fedc71fd3b) |
+| Admin approval · 17:03:37 | [`7f533a02537af50b95fac8faace286bbe1d9745f7129827f870b72827519d498`](https://stellar.expert/explorer/testnet/tx/7f533a02537af50b95fac8faace286bbe1d9745f7129827f870b72827519d498) |
+| Donor approval and release · 17:07:07 | [`78fe7c560484f7b9ff0d85570eff3bb806b0e1a85865cca8bdeb6be33ff09d09`](https://stellar.expert/explorer/testnet/tx/78fe7c560484f7b9ff0d85570eff3bb806b0e1a85865cca8bdeb6be33ff09d09) |
+| Testnet recipient | [`GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU`](https://stellar.expert/explorer/testnet/account/GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU) |
+
+**Read-only verification / Salt okunur doğrulama** · Node.js 22
+
+```sh
+npm ci
+node scripts/verify-orbit.mjs
+```
+
 <a id="technical"></a>
 
 ## Geliştirici rehberi / Developer guide
+
+[Kullanım / User guide](docs/guide.md) · [Örnek akış / Walkthrough](docs/demo.md) · [Mimari / Architecture](docs/architecture.md) · [Güvenlik / Security](docs/security.md) · [Render + Neon](docs/render.md) · [CI/CD](.github/workflows/ci.yml)
+
+**TR** · [Olay indeksleyici](services/indexer.ts) doğrulanan sözleşme olaylarını kaldığı yerden okur. [Metrik](docs/images/metrics.png) ve [izleme](docs/images/monitoring.png) görselleri izole test verileri içerir. Yönetici, [geri bildirim formundan](scripts/onboarding.gs) gelen yanıtları özel bir Excel dosyasıyla işleyebilir.
+
+**EN** · The [event indexer](services/indexer.ts) resumes from its saved cursor. [Metrics](docs/images/metrics.png) and [monitoring](docs/images/monitoring.png) screenshots use isolated test data, including intentional access denials and simulated contract outcomes. Administrators can import responses from the [feedback form](scripts/onboarding.gs) using a private workbook.
 
 [Akışlar / Flows](#flows) · [Ayarlar / Settings](#settings) · [Soroban](#worker) · [API](#api) · [Testler / Tests](#tests) · [Sorun giderme / Troubleshooting](#help)
 

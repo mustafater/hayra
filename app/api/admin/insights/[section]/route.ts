@@ -1,7 +1,7 @@
 import { acceptsOrigin } from '@/lib/origin'
 import { NextRequest } from 'next/server'
 import { context, db, json } from '@/lib/accounts'
-import { levels, checks } from '@/lib/challenges'
+import { projectLinks, checks } from '@/lib/insights'
 import { metrics } from '@/services/metrics'
 import { monitoring } from '@/services/monitoring'
 import { feedback, saveFeedback } from '@/services/feedback'
@@ -25,10 +25,11 @@ export async function GET(req: NextRequest, { params }: Route) {
         }),
       })
     case 'security':
-    case 'challenges':
-      const people = section === 'challenges' ? await metrics(30) : null
+    case 'project-status':
+      const visible = section === 'security' ? checks : [...projectLinks, ...checks]
+      const people = section === 'project-status' ? await metrics(30) : null
       return json({
-        proofs: Object.fromEntries((await db.reviewEvidence.findMany()).map((x) => [x.item, x.link])),
+        proofs: Object.fromEntries((await db.reviewEvidence.findMany({ where: { item: { in: visible } } })).map((x) => [x.item, x.link])),
         participants: people?.participants,
         allParticipants: people?.allParticipants,
       })
@@ -85,8 +86,8 @@ export async function POST(req: NextRequest, { params }: Route) {
     const keys =
       section === 'security'
         ? checks
-        : section === 'challenges'
-          ? levels.flat().filter((x) => !['users5', 'users30', 'security'].includes(x))
+        : section === 'project-status'
+          ? projectLinks
           : []
     if (
       !keys.includes(item) ||
