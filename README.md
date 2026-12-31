@@ -6,6 +6,8 @@
 
 **[Canlı demo](https://hayra.onrender.com/tr) · [Live demo](https://hayra.onrender.com/en)** · Stellar Testnet
 
+[İngilizce demoyu izle / Watch in English (2:13)](https://cdn.jsdelivr.net/gh/mustafater/hayra@main/docs/hayra-demo.mp4) · [İndir / Download MP4](https://raw.githubusercontent.com/mustafater/hayra/main/docs/hayra-demo.mp4)
+
 HAYRA ile bir kampanya seçin, test XLM ile bağış yapın ve ödemeyi Stellar üzerinde doğrulayın. Emanet bağışında kurumun sunduğu belgeyi ve ödeme koşullarını inceleyip cüzdanınızla onay verebilirsiniz.
 
 Choose a campaign, donate test XLM and verify the payment on Stellar. With escrow, you can review the charity’s evidence and payment terms before signing the release.
@@ -14,7 +16,7 @@ Choose a campaign, donate test XLM and verify the payment on Stellar. With escro
 
 [🇹🇷 Türkçe](#tr) · [🇬🇧 English](#en) · [Español](https://hayra.onrender.com/es) · [العربية](https://hayra.onrender.com/ar)
 
-[Şeffaflık haritası](https://hayra.onrender.com/tr/transparency) · [Transparency map](https://hayra.onrender.com/en/transparency) · [Video (EN · 2:13)](docs/hayra-demo.mp4) · [Testnet işlemleri / Transactions](#testnet) · [Teknik rehber / Developer guide](#technical) · [MIT](LICENSE)
+[Şeffaflık haritası](https://hayra.onrender.com/tr/transparency) · [Transparency map](https://hayra.onrender.com/en/transparency) · [Testnet işlemleri / Transactions](#testnet) · [Teknik rehber / Developer guide](#technical) · [MIT](LICENSE)
 
 ![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-103e35)
 ![Soroban](https://img.shields.io/badge/Soroban-WASM-ab782d)

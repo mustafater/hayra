@@ -1,6 +1,6 @@
 # HAYRA · Stellar Testnet işlem doğrulama / Payment verification
 
-[Open the demo](https://hayra.onrender.com/en) · [Download the English walkthrough](https://raw.githubusercontent.com/mustafater/hayra/main/docs/hayra-demo.mp4) · [Source](https://github.com/mustafater/hayra)
+[Open the demo](https://hayra.onrender.com/en) · [Watch the English walkthrough](https://cdn.jsdelivr.net/gh/mustafater/hayra@main/docs/hayra-demo.mp4) · [Download MP4](https://raw.githubusercontent.com/mustafater/hayra/main/docs/hayra-demo.mp4) · [Source](https://github.com/mustafater/hayra)
 
 ## How escrow works
 
@@ -10,7 +10,7 @@ HAYRA is designed for donors and small charities that need a shared record acros
 
 ## Verify an existing payment
 
-1. Open the [campaign list](https://hayra.onrender.com/en#bagis) and switch languages. The free instance may take a minute to wake up. The [video](hayra-demo.mp4) uses an isolated local account and shows the payment review, an existing verified receipt and the escrow editor. The prepared payment shown during recording was never signed.
+1. Open the [campaign list](https://hayra.onrender.com/en#bagis) and switch languages. The free instance may take a minute to wake up. The [video](https://cdn.jsdelivr.net/gh/mustafater/hayra@main/docs/hayra-demo.mp4) uses an isolated local account and shows the payment review, an existing verified receipt and the escrow editor. The prepared payment shown during recording was never signed.
 2. Open the [payment operations](https://horizon-testnet.stellar.org/transactions/e70a08aa3ffba60dceef20b678c1d2566d036c3064091ce6cf40cb52d3208455/operations) and [deployment](https://horizon-testnet.stellar.org/transactions/c6ed3f0b78a5c9b3907547a21d2394c0e36e6fc0866a958eafb11feebbacae78). Compare the recipient with the public [campaign API](https://hayra.onrender.com/api/campaigns). These records are on Stellar Testnet and may disappear after resets.
 3. After installing dependencies, run [the verifier](../scripts/verify-orbit.mjs) with `node scripts/verify-orbit.mjs`. It reads Horizon, checks the payment and simulates the contract's settings query without a signature. It also compares the deployment return value while the RPC receipt is retained. For escrow `550167b2616527ab5c61b9f25731ac960adedf742e4bdb1c68415e8c1e2f2da2`, it checks the plan, deposit, consent digest, 30-day deadlines and current contract state. The verifier compares the signed call arguments and checks both native XLM transfers while RPC event history is available. The fallback plan allocated 0.6666667 and 0.3333333 test XLM to two fictional beneficiaries. Neither received funds because the charity payment completed. No account, database or email is needed.
 4. To review the release rules, run `cargo test --locked --manifest-path contracts/halal-donation/Cargo.toml`. Inspect the [contract](../contracts/halal-donation/src/lib.rs) and [test cases](../contracts/halal-donation/src/test.rs). The deployed WASM matched the local release build byte for byte on 30 December 2026. Its SHA-256 digest was `c8632e8e74822518d1c0b5425f1de4b3a0c587fbd9c2d4b37a7307451344a9fd`.

@@ -38,4 +38,4 @@ Bağışlarım ekranında doğrulanmış ödemenin PDF sertifikasını indirin. 
 
 Download a verified payment’s PDF certificate in My donations and scan its QR code. The [map](https://hayra.onrender.com/en/transparency) shows campaign routes. Physical delivery requires separate confirmation.
 
-[Video (EN)](hayra-demo.mp4) · [Stellar Testnet](full-orbit.md) · [Kullanıcı rehberi / User guide](guide.md)
+[Video (EN)](https://cdn.jsdelivr.net/gh/mustafater/hayra@main/docs/hayra-demo.mp4) · [Stellar Testnet](full-orbit.md) · [Kullanıcı rehberi / User guide](guide.md)
