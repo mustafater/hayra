@@ -105,12 +105,15 @@ export function Report({s,compact=false}:{s:Session;compact?:boolean}){
       <div className="impactGrid">
         {(['total','paid','held','refunded','family'] as const).slice(0,compact?3:5).map(k=>
           <div key={k}>{t('report'+k[0].toUpperCase()+k.slice(1))}<strong>{money(totals[k])}</strong></div>)}
+        <div>{t('fundedCount')}<strong>{totals.count}</strong></div>
+        <div>{t('paidMembers')}<strong>{totals.members}</strong></div>
         {!compact&&<>
           <div>{t('reportDonors')}<strong>{totals.donors}</strong></div>
           <div>{t('reportActive')}<strong>{home.campaigns.filter(c=>c.active&&(!campaign||c.id===campaign)).length}</strong></div>
           <div>{t('reportCountries')}<strong>{sorted.filter(([code])=>code).length}</strong></div>
         </>}
       </div>
+      {report.reviews&&<p className="reviewScore">{t('overallRating')} · ★ {amounts.format(report.reviews.average)} / 5 · {report.reviews.count} {t('ratings')}</p>}
       <p className="impactTime">{t('reportUpdated')} · {s.date(report.updated)}</p>
       {!compact&&<div className="impactBox">
         <div className="impactHead"><h3>{t('reportTrend')}</h3>

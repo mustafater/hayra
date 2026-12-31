@@ -1,3 +1,4 @@
+import {reviewHistory} from '@/services/reviews'
 import { acceptsOrigin } from '@/lib/origin'
 import { NextRequest } from 'next/server'
 import { context, db, json } from '@/lib/accounts'
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest, { params }: Route) {
     case 'monitoring':
       return json(await monitoring())
     case 'feedback':
-      return json({ rows: await feedback() })
+      return json({ rows: await feedback(), reviews: await reviewHistory() })
     case 'events':
       return json({
         events: await db.chainEvent.findMany({

@@ -35,6 +35,7 @@ const s=useSession()
  <h1>{t("Bir niyet,")}<br/><em>{t("bin iyilik.")}</em></h1>
  <p>{t("Bağışlarınızı Stellar ile güvenle gerçekleştirin. İyiliğinizin yolculuğunu şeffaf bir şekilde takip edin.")}</p>
  <div className="actions"><Button asChild><a href="#bagis">{t("Hemen Bağış Yap")} <ArrowRight size={19}/></a></Button><Button asChild variant="outline"><a href="#nasil">{t("Keşfet")} <ChevronDown size={17}/></a></Button></div>
+ <a className="simLink" href={url("/simulator")}>{t("simOpen")} ↗</a>
  <div className="note"><ShieldCheck size={17}/>{t("Deneme ağı · Gerçek para kullanılmaz")}</div>
  </motion.div>
  <img className="art" src="/manzara.svg" alt={t("Gün batımında zeytin yeşili tepeler ve cami manzarası")}/>

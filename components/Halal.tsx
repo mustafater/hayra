@@ -399,7 +399,7 @@ function RecordView({
     }
   }
   return (
-    <article>
+    <article id={'plan-'+d.id}>
       <small>{t('escrow_' + d.state)}</small>
       <h3>
         {s.home.campaigns.find((c) => c.id === d.campaign)?.title || d.title} · {d.amount} XLM
@@ -523,6 +523,9 @@ export function Halal({ admin = false }: { admin?: boolean }) {
   useEffect(() => {
     if (ready && (user || admin)) void s.task(() => run('list'))
   }, [ready, admin])
+  useEffect(()=>{
+    if(list && location.hash.startsWith('#plan-'))document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  },[list])
   const groups: Record<string, string[]> = {
     held: ['held', 'draft', 'pending'],
     refund: ['return', 'refunded'],

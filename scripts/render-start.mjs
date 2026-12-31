@@ -14,7 +14,7 @@ env.APP_ORIGIN = site.origin
 env.LOCAL_MAIL = '0'
 env.MAIL_KEY = createHash('sha256').update(env.HAYRA_DEMO_KEY).digest('hex')
 
-// Initialize only an empty dedicated database. Never reconcile an existing schema automatically.
+// Full schema creation is restricted to an empty dedicated database.
 const { PrismaClient } = await import('@prisma/client')
 const db = new PrismaClient()
 try {
@@ -28,6 +28,21 @@ try {
     )
   }
   await db.reviewEvidence.count()
+  // An existing deployment may predate the optional ratings and inbox columns.
+  // Apply only the reviewed, transactional, additive patch. Never push schema changes here.
+  const [experience] = await db.$queryRaw`
+    SELECT to_regclass('"ProductReview"') IS NOT NULL AND EXISTS (
+      SELECT FROM information_schema.columns WHERE table_schema=current_schema()
+      AND table_name='EscrowNotice' AND column_name='readAt'
+    ) AS ready`
+  if (!experience.ready) {
+    execFileSync(process.execPath, [
+      'node_modules/prisma/build/index.js', 'db', 'execute',
+      '--schema', 'prisma/schema.prisma', '--file', 'prisma/experience.sql',
+    ], { stdio: 'pipe', timeout: 60000 })
+  }
+  await db.productReview.findFirst({ select: { memberId: true } })
+  await db.escrowNotice.findFirst({ select: { readAt: true } })
   if (!(await db.campaign.count())) await import('../seed.mjs')
 } catch {
   console.error(

@@ -1,4 +1,5 @@
 'use client'
+import {Notifications} from './Notifications'
 import {Sun, Monitor} from 'lucide-react'
 import {Wallet, ArrowUpRight, MoonStar, Menu, X} from 'lucide-react'
 import {Button} from '@/components/ui/button'
@@ -17,7 +18,7 @@ function Brand(){return <a href={url("")} className="brand"><img width="42" heig
  :user?.canAdmin&&<a href={url('/admin/login')}>{t("Yönetici girişi")}</a>}
  {home.admin&&<button disabled={busy} onClick={()=>task(async()=>{await api('adminLogout');location.assign(url('/admin/login'))})}>{t("Yönetici çıkışı")}</button>}</>
  const header=<header><div className={user?'wrap bar memberBar':'wrap bar'}><Brand/>{!user&&<nav>{nav}</nav>}
- <div className="tools">
+ <div className="tools">{user&&<Notifications key={user.id} {...s}/>}
  <select className="language" aria-label={t("Dil")} value={lang} disabled={busy} onChange={e=>{
  const next=e.target.value
  void task(async()=>{

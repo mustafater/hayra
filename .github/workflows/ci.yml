@@ -48,9 +48,14 @@ jobs:
           export HAYRA_TEST_ADMIN_SECRET=$(node -e "console.log(require('@stellar/stellar-sdk').Keypair.random().secret())")
           export ADMIN_WALLET=$(node -e "console.log(require('@stellar/stellar-sdk').Keypair.fromSecret(process.env.HAYRA_TEST_ADMIN_SECRET).publicKey())")
           npm run check
-          npx vitest run tests/*.test.ts
+          npm run coverage
           npm run build
           npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-coverage
+          path: coverage/
   demo:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: [web, soroban]

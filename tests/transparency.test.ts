@@ -48,7 +48,7 @@ it('counts each funded escrow once, excludes drafts and keeps personal data priv
         }))}}})
     }
     const report=await transparency(new URLSearchParams({campaign,period:'month'}))
-    expect(report?.totals).toEqual({total:'11.0000001',paid:'3.0000001',held:'4',refunded:'2',family:'2',donors:1,count:6})
+    expect(report?.totals).toEqual({total:'11.0000001',paid:'3.0000001',held:'4',refunded:'2',family:'2',donors:1,members:0,count:6})
     expect(report?.regions).toHaveLength(2)
     expect(report?.regions.find(row=>row.country==='TR')?.dispatchCountry).toBe('ES')
     expect(report?.recent).toHaveLength(2)

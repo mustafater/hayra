@@ -1,4 +1,5 @@
 'use client'
+import {Review} from './Review'
 import {Wallet} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {useSession, short} from '@/components/use-session'
@@ -16,6 +17,6 @@ const s=useSession()
  <Button disabled={busy} onClick={()=>task(connect)}><Wallet size={16}/>{t("Cüzdan bağla")}</Button>
  {user.canAdmin&&!home.admin&&<a className="line hash" href={url('/admin/login')}>{t("Yönetici girişi")}</a>}
  <p>{t("Varsayılan cüzdanınız ödemelerde kullanılır. İmzayla bağladığınız cüzdanların eski bağışları hesabınıza eklenir.")}</p>
- <h3>{t("Google hesabı")}</h3>{user.google?t("Bağlı"):<GoogleLogin key={s.lang} {...s}/>}</article></div></>
+ <h3>{t("Google hesabı")}</h3>{user.google?t("Bağlı"):<GoogleLogin key={s.lang} {...s}/>}</article></div><Review t={t}/></>
 return <><Navbar {...s}/><main className="portal"><div className="wrap">{warning}{ready&&<>{account}</>}</div></main></>
 }

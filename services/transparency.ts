@@ -1,8 +1,9 @@
 import { db } from '../lib/accounts'
 
 export type Dashboard = {
+  reviews: {average:number;count:number}|null
   updated: string
-  totals: {total:string; paid:string; held:string; refunded:string; family:string; donors:number; count:number}
+  totals: {total:string; paid:string; held:string; refunded:string; family:string; donors:number;members:number; count:number}
   regions: {dispatchCountry:string|null; country:string|null; campaign:string; amount:string; count:number}[]
   series: {day:string; amount:string}[]
   recent: {hash:string; amount:string; date:string; campaign:string}[]
@@ -21,10 +22,10 @@ export async function transparency(params:URLSearchParams) {
   // Group by funding date (UTC). Each contribution has exactly one current disposition.
   const [result]=await db.$queryRaw<{report:Dashboard}[]>`
   WITH funds AS (
-    SELECT campaign,country,"dispatchCountry",wallet,amount::numeric AS value,'paid' AS outcome,hash,created AS funded,created AS paid_at
+    SELECT campaign,country,"dispatchCountry","memberId",wallet,amount::numeric AS value,'paid' AS outcome,hash,created AS funded,created AS paid_at
     FROM "Donation" WHERE stage>=0
     UNION ALL
-    SELECT e.campaign,e.country,e."dispatchCountry",e.donor,e.amount::numeric,
+    SELECT e.campaign,e.country,e."dispatchCountry",e.owner,e.donor,e.amount::numeric,
       CASE WHEN e.state='completed' THEN 'paid' WHEN e.state='refunded' THEN 'refunded'
            WHEN e.state IN ('inherited','gift') THEN 'family' ELSE 'held' END,
       release.hash,coalesce(deposit.created,e.created),release.created
@@ -52,7 +53,11 @@ export async function transparency(params:URLSearchParams) {
     'held',coalesce(sum(value) FILTER(WHERE outcome='held'),0)::text,
     'refunded',coalesce(sum(value) FILTER(WHERE outcome='refunded'),0)::text,
     'family',coalesce(sum(value) FILTER(WHERE outcome='family'),0)::text,
+    'members',count(DISTINCT "memberId") FILTER (WHERE outcome='paid' AND EXISTS
+      (SELECT 1 FROM "Member" m WHERE m.id=filtered."memberId" AND NOT m.suspended)),
     'donors',count(DISTINCT wallet),'count',count(*)),
+    'reviews',(SELECT CASE WHEN count(*)>=5 THEN json_build_object('average',round(avg(r.rating),1),'count',count(*)) END
+      FROM "ProductReview" r JOIN "Member" m ON m.id=r."memberId" WHERE NOT m.suspended),
     'regions',coalesce((SELECT json_agg(regions) FROM regions),'[]'),
     'series',coalesce((SELECT json_agg(series ORDER BY day) FROM series),'[]'),
     'recent',coalesce((SELECT json_agg(recent ORDER BY date DESC) FROM recent),'[]')

@@ -14,7 +14,7 @@ Choose a campaign, donate test XLM and verify the payment on Stellar. With escro
 
 [🇹🇷 Türkçe](#tr) · [🇬🇧 English](#en) · [Español](https://hayra.onrender.com/es) · [العربية](https://hayra.onrender.com/ar)
 
-[Şeffaflık haritası](https://hayra.onrender.com/tr/transparency) · [Transparency map](https://hayra.onrender.com/en/transparency) · [Video (EN)](docs/hayra-demo.mp4) · [Testnet işlemleri / Transactions](#testnet) · [Teknik rehber / Developer guide](#technical) · [MIT](LICENSE)
+[Şeffaflık haritası](https://hayra.onrender.com/tr/transparency) · [Transparency map](https://hayra.onrender.com/en/transparency) · [Video (EN · 2:13)](docs/hayra-demo.mp4) · [Testnet işlemleri / Transactions](#testnet) · [Teknik rehber / Developer guide](#technical) · [MIT](LICENSE)
 
 ![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-103e35)
 ![Soroban](https://img.shields.io/badge/Soroban-WASM-ab782d)
@@ -24,6 +24,7 @@ Choose a campaign, donate test XLM and verify the payment on Stellar. With escro
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169e1)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ed)
 
+![Vitest line coverage](docs/images/coverage.svg)
 [![HAYRA CI](https://github.com/mustafater/hayra/actions/workflows/ci.yml/badge.svg)](https://github.com/mustafater/hayra/actions/workflows/ci.yml)
 
 <img src="docs/images/mobile-tr.jpg" alt="Türkçe mobil ana sayfa" width="260"> <img src="docs/images/mobile-en.jpg" alt="English mobile home page" width="260">
@@ -81,6 +82,16 @@ HAYRA, bir bağışın kampanya seçiminden ödeme doğrulamasına ve dağıtım
 Bağımsız doğrulayıcı tanımlı cüzdanıyla üye girişi yaparak `/tr/halal` ekranında inceleme yapar. Yönetici `/tr/admin/halal` üzerinden belgeleri ve işlem geçmişini yönetir. Uygulama aile bilgilerini ve belgeleri şifreli saklar. Zincirdeki ödeme adresleri ve tutarlar herkese açıktır. Bildirimler plan geçmişine kaydedilir. E-posta gönderimi ve zamanlanmış dağıtımlar için [arka plan çalışanı](#worker) gerekir.
 
 <a id="tr-install"></a>
+
+### Cüzdansız deneme ve bildirimler
+
+[Simülatörü aç](https://hayra.onrender.com/tr/simulator) · [Emanet ve ödeme rehberi](docs/demo.md)
+
+![Örnek aileye 300 test XLM dağıtımını gösteren emanet simülatörü](docs/images/escrow-simulator-tr.png)
+
+Yerel uygulamada `/tr/simulator` sayfasını açın. Örnek aileyi ve tutarı değiştirip çift onaylı ödemeyi, iadeyi, süre sonunda dağıtımı veya vefat incelemesini adım adım izleyin. Örneğin 300 XLM için bir oğul ve bir kız seçtiğinizde örnek dağıtım 200 ve 100 XLM olur. Simülatör kayıt açmaz ve işlem imzalamaz. Süre dolunca ilgili işlem yapılabilir hale gelir. Uzman incelemesi gerektiren aileler için tahmin gösterilmez.
+
+İade başlangıcına, dağıtım tarihine veya itiraz süresinin sonuna 7, 3 ve 1 gün kala hatırlatma oluşturulur. Üye menüsündeki zil, kayıtlı emanet durumuna göre onay bekleyen teklifleri ve süre hatırlatmalarını gösterir. Doğrulanmış doğrudan ödeme veya tamamlanmış emanet sonrasında Hesabım bölümünde puanınızı güncelleyebilirsiniz. Özel not şifrelenir ve yönetici tarafından okunabilir. Beş farklı üye puan verdiğinde yalnızca genel puan ortalaması ve değerlendirme sayısı yayımlanır. Şeffaflık ekranı her 30 saniyede bir yenilenir ve ödeme yapan üye sayısını cüzdan sayısından ayrı hesaplar.
 
 ### Yerel kurulum
 
@@ -152,6 +163,14 @@ The independent reviewer signs in as a member with the configured wallet and use
 
 <a id="en-install"></a>
 
+### Wallet-free walkthrough and reminders
+
+[Open the simulator](https://hayra.onrender.com/en/simulator) · [Screenshot](docs/images/escrow-simulator-tr.png) · [Walkthrough](docs/demo.md)
+
+Open `/en/simulator` locally. Change the sample family and amount, then step through dual approval, a refund, distribution after expiry or a death review. A sample 300 XLM split between one son and one daughter gives 200 and 100 XLM. The simulator saves no plan and signs no transactions. Deadlines unlock actions. Cases requiring expert review have no estimated split.
+
+Reminders cover the last 7, 3 and 1 days before the refund window opens, distribution becomes available or the appeal period ends. The member bell shows approval requests and deadline reminders based on stored escrow state. Members with a verified payment or completed escrow can edit their rating in My account. Administrators can read the encrypted private note. After five distinct members rate the product, the public report shows only the overall mean and count. It refreshes every 30 seconds and counts paying members separately from wallets.
+
 ### Local installation
 
 Use Docker Engine with Compose v2 on Ubuntu, or Docker Desktop with WSL integration enabled. Install Git and OpenSSL. Initial downloads may take several GB.
@@ -188,6 +207,16 @@ Use `docker compose up -d` to restart, `docker compose ps -a` to check status an
 | Admin approval · 17:03:37 | [`7f533a02537af50b95fac8faace286bbe1d9745f7129827f870b72827519d498`](https://stellar.expert/explorer/testnet/tx/7f533a02537af50b95fac8faace286bbe1d9745f7129827f870b72827519d498) |
 | Donor approval and release · 17:07:07 | [`78fe7c560484f7b9ff0d85570eff3bb806b0e1a85865cca8bdeb6be33ff09d09`](https://stellar.expert/explorer/testnet/tx/78fe7c560484f7b9ff0d85570eff3bb806b0e1a85865cca8bdeb6be33ff09d09) |
 | Testnet recipient | [`GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU`](https://stellar.expert/explorer/testnet/account/GCTKELG4K7GXUVQALRSR5N26B6QTALZNSCKJIEQV7EMBVZIWV4FPA6QU) |
+
+### Doğrudan ödeme testi / Direct payment test
+
+**31 December 2026 · 11:20:27 UTC · Stellar Testnet · Ledger 6538473**
+
+[1 XLM · Stellar Explorer ↗](https://stellar.expert/explorer/testnet/tx/4be74ab151c803e801afe303aeee3ee0e12774e9a31cc797907efcfb7081ffd6)
+
+**TR** — Playwright, iki geçici Testnet hesabıyla genel bağış akışını çalıştırdı. Horizon işlem başarısını, tutarı ve alıcıyı doğruladı. HAYRA aynı işlem kimliğini üyenin bağış geçmişinde gösterdi. Bu deneme yukarıdaki emanet ödemesinden ayrıdır.
+
+**EN** — Playwright exercised the general donation flow with two temporary Testnet accounts. Horizon confirmed a successful payment with the expected amount and recipient. HAYRA recorded the same transaction hash in the member’s history. This run is separate from the escrow release above.
 
 **Read-only verification / Salt okunur doğrulama** · Node.js 22
 
@@ -362,7 +391,57 @@ cargo build --locked --manifest-path contracts/halal-donation/Cargo.toml --relea
 
 <a id="tests"></a>
 
+### Yerel önizleme / Local preview
+
+**TR** — Mevcut yerel veritabanını yedekledikten sonra aşağıdaki eklemeli SQL dosyasını uygulayın. Yeni test veritabanında `npm run db` yeterlidir. Yerel posta için `APP_ORIGIN=http://localhost:3000`, `PORT=3000`, `LOCAL_MAIL=1`, boş `SMTP_URL` ve `HAYRA_PREVIEW_ONLY=1` kullanın. Ayrı test veritabanında gerçek gönderici ve zincir anahtarları kullanmayın. Zilden e-posta önizlemesini açabilirsiniz. Bu modda yetkili `POST /api/escrow/tick` çağrısı yalnızca `.local-mail/escrow/` dizinine HTML ve metin örneklerini yazar.
+
+**EN** — Back up an existing local database before applying this additive patch. Fresh QA databases only need `npm run db`. Use an isolated database without sender credentials or chain keys. Set the localhost values above to preview email from the bell. In preview-only mode the authenticated escrow tick writes local HTML and plain text files without sending messages or submitting transactions.
+
+```bash
+npx prisma db execute --schema prisma/schema.prisma --file prisma/experience.sql
+npx prisma generate
+```
+
 ### Testler / Tests
+
+| Test grubu / Suite | Önceki / Previous | Son doğrulama / Latest verified |
+|---|---:|---:|
+| Vitest · API, services, PostgreSQL | 58 | 71 |
+| Playwright · local | 47 | 47 |
+| Playwright · Stellar Testnet | 1 | 1 |
+| Rust · Soroban | 14 | 14 |
+| **Toplam / Total** | **120** | **133** |
+
+**TR** — Son yerel çalıştırmada 71 Vitest, 47 Playwright ve 14 Rust testi geçti. Tablo her grubun son başarılı sonucunu birleştirir. Gerçek transfer ayrı bir çalıştırmada doğrulandı. Yeni testler ağ zaman aşımından sonra ödeme kontrolünü, sertifika erişimini, aile bilgilerinin gizliliğini ve hatırlatma tekrarlarını kapsar.
+
+**EN** — The local run passed 71 Vitest, 47 Playwright and 14 Rust tests. The table combines the latest passing results for each suite, including a separate Testnet run. New cases cover payment reconciliation after a timeout, private certificate access, family data privacy and reminder retries.
+
+| V8 · Yerel ölçüm / Local snapshot | Kapsam / Coverage |
+|---|---:|
+| Satırlar / Lines | **90.50%** (1,210 / 1,337) |
+| Fonksiyonlar / Functions | 93.79% |
+| Karar dalları / Branches | 76.67% |
+
+Vitest 5.1.2 ile satır kapsamı %90,50 ölçüldü. Vitest 3 farklı sayıda satır ölçtüğü için oranlar doğrudan karşılaştırılamaz. [Vitest yapılandırması](vitest.config.mts) `npm run coverage` için %90 alt sınır uygular. Vitest 5.1.2 counts a different set of executable lines than Vitest 3. Compare results using the same runner version. The coverage command fails below 90% line coverage.
+
+#### Güvenlik taramaları / Security scans
+
+| Yerel tarama / Local scan | Bulgular / Findings |
+|---|---|
+| npm audit | 18 · 0 critical, 0 high, 4 moderate, 14 low |
+| npm audit --omit=dev | 18 · 0 critical, 0 high, 4 moderate, 14 low |
+| cargo audit | 1 · RUSTSEC-2026-0387 |
+| Gitleaks · Git history and project files | 0 |
+
+**TR** — Bağımlılık bulguları açık. İlk iki satır birbiriyle örtüşür. Kalan bulgular ve inceleme adımları [güvenlik belgesinde](docs/security.md) yer alır. Sonuçlar bir güvenlik onayı anlamına gelmez.
+
+**EN** — Dependency findings remain open. The two npm rows overlap. See [dependency notes and review scope](docs/security.md). These figures are a scan snapshot and do not certify the application as secure.
+
+#### Çalıştırma / Running tests
+
+**TR** — Yalıtılmış test ortamında `npm run coverage` komutu `lib`, `services` ve `app/api` için V8 kapsamını ölçer. Rozet son yerel ölçümdür. Arayüz ve Rust testleri kapsam oranına dahil değildir. CI raporunda `coverage/index.html` ve `lines.svg` bulunur. Ayrı [güvenlik iş akışı](.github/workflows/security.yml) npm, Cargo ve Git geçmişini tarar.
+
+**EN** — Run `npm run coverage` with the isolated test environment from [CI](.github/workflows/ci.yml). The badge captures measured line coverage of lib, services and API routes, excluding browser and Rust tests. Refresh it with `cp coverage/lines.svg docs/images/coverage.svg`. The separate security workflow checks both lockfiles and scans Git history for secrets.
 
 **TR** — İlk kurulumun ardından proje kökünde çalıştırın. `test-local.sh` geçici veritabanı ve yerel posta ile Vitest ve Playwright çalıştırır. Çıkışta kendi veritabanını kaldırır. Gerçek Testnet transfer testi varsayılan olarak atlanır.
 

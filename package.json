@@ -10,7 +10,8 @@
     "test": "vitest run tests/unit.test.ts tests/mail.test.ts tests/insights.test.ts",
     "e2e": "playwright test",
     "db": "prisma generate && prisma db push && node seed.mjs",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "coverage": "vitest run tests/*.test.ts --coverage --coverage.include='lib/**/*.{ts,mjs}' --coverage.include='services/**/*.ts' --coverage.include='app/api/**/*.ts' --coverage.reporter=text-summary --coverage.reporter=json-summary --coverage.reporter=html && node scripts/coverage-badge.mjs"
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "2.7.1",
@@ -19,8 +20,8 @@
     "@napi-rs/canvas": "^1.2.1",
     "@prisma/client": "^6",
     "@radix-ui/react-slot": "^1",
-    "@stellar/freighter-api": "6.0.0",
-    "@stellar/stellar-sdk": "^14",
+    "@stellar/freighter-api": "6.0.2",
+    "@stellar/stellar-sdk": "16.4.1",
     "@types/nodemailer": "^8.0.2",
     "class-variance-authority": "^0.7",
     "country-flag-icons": "^1.6.22",
@@ -52,10 +53,28 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/topojson-client": "^3.1.5",
+    "@vitest/coverage-v8": "5.1.2",
     "jsqr": "^1.4.0",
     "prisma": "^6",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^3"
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "axios@1": "1.23.0",
+    "ws@8": "8.23.4",
+    "ws@7": "7.5.16",
+    "es-toolkit": "1.54.0",
+    "semver@7": "7.8.6",
+    "jayson": {
+      "uuid": "11.1.1"
+    },
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.0",
+      "effect": "3.22.6"
+    },
+    "@reown/appkit-wallet": {
+      "zod": "4.6.7"
+    }
   }
 }

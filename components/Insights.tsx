@@ -10,6 +10,7 @@ type Report = {
   series?: { date: string; count: number }[]
   samples?: { id: string; kind: string; status: number; ms: number; created: string }[]
   events?: { id: string; ledger: number; state: string; hash: string; created: string }[]
+  reviews?: {rating:number;ease:number;note:string;updated:string}[]
   rows?: Parameters<typeof Feedback>[0]['rows']
   proofs?: Record<string, string>
   participants?: string[]
@@ -157,6 +158,14 @@ export default function Insights() {
                     ))}
                   </article>
                 )}
+                {data.reviews && <article>
+                  <h3>{t('overallRating')} · {data.reviews.length}</h3>
+                  {[5,4,3,2,1].map(stars=>{
+                    const count=data.reviews!.filter(r=>r.rating===stars).length
+                    return <div key={stars}>{stars} ★ <progress value={count} max={data.reviews!.length||1}/> {count}</div>
+                  })}
+                  {data.reviews.map((r,i)=><details key={i}><summary>{date(r.updated)} · ★ {r.rating}/5 · {t('ease')} {r.ease}/5</summary><p style={{overflowWrap:'anywhere'}}>{r.note}</p></details>)}
+                </article>}
                 {data.rows && <Feedback rows={data.rows} save={save} t={t} />}
                 {data.proofs && (
                   <Proofs

@@ -50,6 +50,7 @@ model Token {
  expires DateTime
 }
 model Member {
+ review ProductReview?
  locale String?
  id String @id @default(cuid())
  email String @unique
@@ -160,6 +161,7 @@ model EscrowOp {
 }
 
 model EscrowNotice {
+ readAt DateTime?
  id String @id
  escrowId String
  escrow Escrow @relation(fields:[escrowId],references:[id])
@@ -215,5 +217,14 @@ model Feedback {
 model ReviewEvidence {
  item String @id
  link String
+ updated DateTime @updatedAt
+}
+
+model ProductReview {
+ memberId String @id
+ member Member @relation(fields:[memberId],references:[id],onDelete:Cascade)
+ rating Int
+ ease Int
+ note String
  updated DateTime @updatedAt
 }

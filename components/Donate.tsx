@@ -1,4 +1,5 @@
 'use client'
+import {Review} from './Review'
 import {formUrl} from '@/lib/insights'
 import {useEffect} from 'react'
 import {X} from 'lucide-react'
@@ -36,7 +37,7 @@ const s=useSession()
 return <><Navbar {...s}/><main className="portal"><div className="wrap">{warning}{ready&&<><details className="guide"><summary>{t('guide')}</summary><ol>{['join','connect','fund','approve','track'].map(k=><li key={k}>{t('guide_'+k)}</li>)}</ol></details><CampaignList {...s}/></>}</div></main> <dialog ref={dialog} onCancel={e=>{e.preventDefault();if(!busy)close()}}>
  <div className="heading"><h3>{panel==='paid'?t('Ödeme doğrulandı'):selected?.title}</h3><button aria-label={t("Kapat")} disabled={busy} onClick={close}><X/></button></div>
  <small>{t("TESTNET · GERÇEK ÖDEME YAPILMAZ")}</small>
- {panel==='paid'?<><p>{t("İşlem kaydınız hazır.")} {link(hash)}</p>{formUrl()&&<p><a target="_blank" rel="noreferrer" href={formUrl()}>{t('rate')} ↗</a></p>}<a href={url("/account")}>{t("Bağışlarım →")}</a></>:payment?<><p>{t("Alıcı ·")} <bdi>{payment.recipient}</bdi></p><p>{Number(payment.amount)} {t("XLM · Ağ ücreti")} {payment.fee} XLM</p><Button disabled={busy} onClick={()=>task(submit)}>{t("İmzala ve gönder")}</Button></>:selected&&<>
+ {panel==='paid'?<><p>{t("İşlem kaydınız hazır.")} {link(hash)}</p><Review t={t}/>{formUrl()&&<p><a target="_blank" rel="noreferrer" href={formUrl()}>{t('rate')} ↗</a></p>}<a href={url("/account")}>{t("Bağışlarım →")}</a></>:payment?<><p>{t("Alıcı ·")} <bdi>{payment.recipient}</bdi></p><p>{Number(payment.amount)} {t("XLM · Ağ ücreti")} {payment.fee} XLM</p><Button disabled={busy} onClick={()=>task(submit)}>{t("İmzala ve gönder")}</Button></>:selected&&<>
  <p>{selected.description}</p>
  <a className="hash" href={url('/halal?campaign='+encodeURIComponent(selected.id))}>{t('Helal Bağış')} →</a>
  {selected.shares&&<label>{t("Hisse sayısı")}<input type="number" min={1} max={7} value={count} onChange={e=>setCount(Number(e.target.value))}/></label>}

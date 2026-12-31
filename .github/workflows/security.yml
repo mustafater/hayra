@@ -1,0 +1,49 @@
+name: Dependency and secret scans
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ecosystem: [npm, rust]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: matrix.ecosystem == 'npm'
+        with:
+          node-version: 22
+      - if: matrix.ecosystem == 'npm'
+        run: npm audit --audit-level=high --json > npm-audit.json
+      - if: matrix.ecosystem == 'rust'
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit --file contracts/halal-donation/Cargo.lock --json > rust-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.ecosystem }}-audit
+          path: '*-audit.json'
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          version=8.24.3
+          base="https://github.com/gitleaks/gitleaks/releases/download/v$version"
+          archive="gitleaks_${version}_linux_x64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "$base/$archive"
+          curl -fsSL "$base/gitleaks_${version}_checksums.txt" | grep "  $archive$" | sha256sum -c -
+          tar -xzf "$archive" gitleaks
+          ./gitleaks git --redact --no-banner "$GITHUB_WORKSPACE"

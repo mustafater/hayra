@@ -231,3 +231,44 @@ fn admin_proof_alone_preserves_refund_until_last_second() {
     assert_eq!(f.balance(&f.donor), 300);
     assert_eq!(f.balance(&f.c.charity), 0);
 }
+
+#[test]
+fn refund_requires_donor_even_when_due() {
+    let f = Case::new();
+    f.env.ledger().set_timestamp(30 * DAY);
+    f.env.mock_auths(&[]);
+    assert!(f.client().try_refund(&f.id).is_err());
+    assert_eq!(f.balance(&f.contract), 300);
+}
+
+#[test]
+fn family_transfer_once_at_exact_expiry() {
+    let f = Case::new();
+    let x = f.client();
+    f.env.ledger().set_timestamp(60 * DAY - 1);
+    assert!(x.try_distribute(&f.id).is_err());
+    f.env.ledger().set_timestamp(60 * DAY);
+    x.distribute(&f.id);
+    assert!(x.try_distribute(&f.id).is_err());
+    assert_eq!(f.balance(&f.son), 200);
+    assert_eq!(f.balance(&f.daughter), 100);
+    assert_eq!(f.balance(&f.contract), 0);
+}
+
+#[test]
+fn appeal_stays_locked_until_fourteen_days_after_verification() {
+    let f = Case::new();
+    let x = f.client();
+    x.report_death(&f.id, &f.id);
+    f.env.ledger().set_timestamp(7 * DAY);
+    f.env.mock_auths(&[]);
+    assert!(x.try_verify_death(&f.id, &f.id, &f.id).is_err());
+    f.env.mock_all_auths();
+    x.verify_death(&f.id, &f.id, &f.id);
+    f.env.ledger().set_timestamp(21 * DAY - 1);
+    assert!(x.try_distribute(&f.id).is_err());
+    f.env.ledger().set_timestamp(21 * DAY);
+    x.distribute(&f.id);
+    assert!(x.try_distribute(&f.id).is_err());
+    assert_eq!(f.balance(&f.daughter), 100);
+}
