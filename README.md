@@ -413,18 +413,18 @@ npx prisma generate
 <!-- ci-results:start -->
 | Test grubu / Suite | Önceki / Previous | Son doğrulama / Latest verified |
 |---|---:|---:|
-| Vitest · API, services, PostgreSQL | 58 | 71 |
+| Vitest · API, services, PostgreSQL | 58 | 101 |
 | Playwright · local | 47 | 48 |
 | Rust · Soroban | 14 | 14 |
-| **CI toplamı / CI subtotal** | **119** | **133** |
+| **CI toplamı / CI subtotal** | **119** | **163** |
 | Playwright · Stellar Testnet (ayrı / separate) | 1 | 1 |
-| **Toplam / Total** | **120** | **134** |
+| **Toplam / Total** | **120** | **164** |
 
 | V8 · CI | Kapsam / Coverage |
 |---|---:|
-| Satırlar / Lines | **90.50%** (1,210 / 1,337) |
-| Fonksiyonlar / Functions | 93.79% |
-| Karar dalları / Branches | 76.67% |
+| Satırlar / Lines | **97.38%** (1,302 / 1,337) |
+| Fonksiyonlar / Functions | 96.12% |
+| Karar dalları / Branches | 92.22% |
 <!-- ci-results:end -->
 
 **TR** — [GitHub Actions](https://github.com/mustafater/hayra/actions/workflows/ci.yml) aile bireyi seçimini dört dilde ve kampanya servisi çalışmadığında tema değişimini test eder. Toplama ayrıca daha önce doğrulanmış [1 XLM Testnet transferi](#testnet) dahildir. CI bu transferi atlar.
